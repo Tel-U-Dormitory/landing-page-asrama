@@ -12,5 +12,9 @@ test("penanda halaman aktif", () => {
   expect(isActive("/", "/")).toBe(true);
   expect(isActive("/events/simulasi-kegiatan", "/events")).toBe(true);
   expect(isActive("/events", "/")).toBe(false);
-  expect(isActive("/profil-sr", "/senior-resident")).toBe(false);
+  expect(isActive("/events", "/senior-resident")).toBe(false);
+});
+
+test("akses tur asrama berasal dari halaman publik, di luar menu utama", () => {
+  expect(siteNav.map(({ href }) => String(href))).not.toContain("/asrama");
 });
