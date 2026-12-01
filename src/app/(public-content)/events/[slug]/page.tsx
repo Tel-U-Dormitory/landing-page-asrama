@@ -11,9 +11,11 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
   if (!event) notFound();
 
   return (
-    <ContentPage title={event.title} shareable>
-      <ContentDate value={event.startsAt} />
-      {event.description && <p className={styles.body}>{event.description}</p>}
+    <ContentPage title={event.title} back={{ href: "/events", label: "Semua kegiatan" }} shareable>
+      <article className={styles.article}>
+        <ContentDate value={event.startsAt} />
+        {event.description && <p className={styles.body}>{event.description}</p>}
+      </article>
     </ContentPage>
   );
 }

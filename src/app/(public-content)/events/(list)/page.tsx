@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function EventsPage() {
   const items = await events.list();
   return (
-    <ContentPage title="Kegiatan">
+    <ContentPage title="Kegiatan" cover="events" intro="Jelajahi agenda kegiatan publik Telkom University Dormitory.">
       {items.length ? (
         <ul className={styles.grid}>
           {items.map((event) => <li key={event.slug}><EventCard event={event} /></li>)}

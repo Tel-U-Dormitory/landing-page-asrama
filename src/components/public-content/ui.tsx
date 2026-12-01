@@ -1,17 +1,52 @@
-import Image from "next/image";
+ import Image from "next/image";
+import Link from "next/link";
+import { aerial, closeUps } from "@/features/site-content/story";
 import type { ReactNode } from "react";
 import type { PublicImage } from "@/features/news/model";
 import { ShareLink } from "@/components/site/share-link";
 import styles from "./content.module.css";
 
-type ContentPageProps = { title: string; children: ReactNode; shareable?: boolean };
+const covers = {
+  dormitory: { photo: aerial[0], label: "Telkom University Dormitory" },
+  achievements: { photo: closeUps[1], label: "Telkom University Dormitory" },
+  residents: { photo: closeUps[2], label: "Kehidupan asrama" },
+  events: { photo: closeUps[0], label: "Agenda asrama" },
+  news: { photo: aerial[1], label: "Kabar asrama" },
+};
 
-export function ContentPage({ title, children, shareable = false }: ContentPageProps) {
+type ContentPageProps = {
+  title: string;
+  children: ReactNode;
+  shareable?: boolean;
+  cover?: keyof typeof covers;
+  intro?: string;
+  back?: { href: string; label: string };
+  afterContent?: ReactNode;
+};
+
+export function ContentPage({ title, children, shareable = false, cover, intro, back, afterContent }: ContentPageProps) {
+  const masthead = cover ? covers[cover] : undefined;
   return (
-    <main id="konten" className={styles.page}>
-      <h1>{title}</h1>
-      {shareable && <ShareLink />}
-      {children}
+    <main id="konten">
+      <div className={styles.page}>
+        <header className={styles.masthead} data-cover={cover} data-parallax={cover ? undefined : ""}>
+          <div className={styles.mastheadCopy}>
+            {back && <Link className={styles.back} href={back.href} prefetch={false}>← {back.label}</Link>}
+            {masthead && <p className={styles.eyebrow}>{masthead.label}</p>}
+            <h1>{title}</h1>
+            {intro && <p className={styles.lede}>{intro}</p>}
+            {shareable && <ShareLink />}
+          </div>
+          {masthead && (
+            <figure className={styles.cover} data-parallax>
+              <Image src={masthead.photo.src} alt={masthead.photo.alt} fill preload
+                sizes="(max-width: 45rem) 91vw, 46vw" style={{ objectPosition: masthead.photo.focus }} />
+            </figure>
+          )}
+        </header>
+        <div className={styles.pageContent}>{children}</div>
+      </div>
+      {afterContent}
     </main>
   );
 }
@@ -29,7 +64,7 @@ export function ContentDate({ value }: { value?: string }) {
 
 export function ContentImage({ image }: { image: PublicImage }) {
   return (
-    <figure className={styles.media}>
+    <figure className={styles.media} data-parallax>
       <Image unoptimized src={image.url} alt={image.alt} width={image.width} height={image.height} />
     </figure>
   );

@@ -11,14 +11,16 @@ export default async function NewsDetail({ params }: { params: Promise<{ slug: s
   if (!article) notFound();
 
   return (
-    <ContentPage title={article.title} shareable>
-      <article>
+    <ContentPage title={article.title} back={{ href: "/berita", label: "Semua berita" }} shareable>
+      <article className={styles.article}>
         <ContentDate value={article.publishedAt} />
         <p className={styles.body}>{article.body}</p>
         {!!article.gallery?.length && (
           <section aria-label="Dokumentasi kegiatan">
             <h2>Dokumentasi kegiatan</h2>
-            {article.gallery.map((image) => <ContentImage key={image.url} image={image} />)}
+            <div className={styles.gallery}>
+              {article.gallery.map((image) => <ContentImage key={image.url} image={image} />)}
+            </div>
           </section>
         )}
       </article>

@@ -24,7 +24,7 @@ Jalankan development server:
 bun run dev
 ```
 
-Buka `http://localhost:3000/events`, `/berita`, atau `/pengumuman`. Homepage dan navigasi utama mengikuti pekerjaan Khairul.
+Buka `http://localhost:3000` untuk Beranda. Pilih **Jelajahi asrama** untuk menuju `/asrama` dan direktori gedung. Pengumuman tersedia di `/berita?kategori=pengumuman`. Halaman Prestasi menampilkan keadaan kosong selama sumber Prestasi CMS belum tersedia.
 
 Salin `.env.example` ke `.env.local` bila ingin mengaktifkan `PUBLIC_CONTENT_FIXTURES=1`. Mulai ulang dev server setelah mengubah variabel. Seluruh konten contoh berlabel simulasi dan fixture konten hanya aktif di development. Halaman menggunakan keadaan kosong sampai sumber data disambungkan.
 

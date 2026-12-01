@@ -1,12 +1,12 @@
 "use client";
 
-import styles from "@/components/public-content/content.module.css";
+import { ContentPage } from "@/components/public-content/ui";
+import styles from "@/components/site/site.module.css";
 
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (
-    <main className={styles.page}>
-      <h1>Konten belum dapat dimuat</h1>
-      <button type="button" onClick={reset}>Coba lagi</button>
-    </main>
+    <ContentPage title="Konten belum dapat dimuat">
+      <button className={styles.shareBtn} type="button" onClick={reset}>Coba lagi</button>
+    </ContentPage>
   );
 }

@@ -1,13 +1,11 @@
 // Navigasi utama website publik. Tidak ada tautan login RESORA (FR-WEB-013 Rejected).
-// Tambahkan /prestasi di sini setelah route Prestasi (Jidan) tersedia.
+// Pengumuman tersedia sebagai kategori di /berita.
 export const siteNav = [
   { href: "/", label: "Beranda" },
-  { href: "/asrama", label: "Asrama" },
   { href: "/senior-resident", label: "Senior Resident" },
-  { href: "/profil-sr", label: "Profil SR" },
   { href: "/events", label: "Kegiatan" },
   { href: "/berita", label: "Berita" },
-  { href: "/pengumuman", label: "Pengumuman" },
+  { href: "/prestasi", label: "Prestasi" },
 ] as const;
 
 export function isActive(pathname: string, href: string) {
