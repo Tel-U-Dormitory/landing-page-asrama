@@ -276,7 +276,6 @@ export function HomeScenes() {
         ), <Link href="/events" prefetch={false} className={`${btn.btn3d} ${btn.btn3dRed} ${styles.sceneCta}`}>Lihat kegiatan</Link>)}
 
         {[1, 2, 3].map((k) => <div key={k} className={styles.overlay} data-overlay={k} style={vars({ "--k": k })} aria-hidden="true" />)}
-        <span className={styles.cue} data-cue aria-hidden="true" />
       </div>
     </section>
   );

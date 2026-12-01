@@ -27,7 +27,7 @@
 }
 .line, .l1, .l2 { display: block; }
 .s0 .stmt { --fs: min(8.2vw, calc(90vw / (19 * .43)), 9svh); }
-.s0 .l2 { font-size: calc(var(--fs) * 2.3); line-height: .9; }
+.s0 .l2 { font-size: calc(var(--fs) * 1.89); line-height: .9; }
 @media (max-width: 48rem) {
   .stmt { --fs: calc(88vw / (var(--ch) * .43)); }
   .s0 .stmt { --fs: calc(90vw / (19 * .43)); }
