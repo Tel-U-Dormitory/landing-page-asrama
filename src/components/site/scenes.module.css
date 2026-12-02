@@ -3,9 +3,9 @@
 @keyframes tumble { from { transform: perspective(520px) rotate3d(1, 1, 0, -18deg) rotate(-6deg); } to { transform: perspective(520px) rotate3d(1, -1, .3, 24deg) rotate(8deg); } }
 @keyframes cueDot { 0% { translate: 0 0; opacity: 0; } 30% { opacity: 1; } 100% { translate: 0 1rem; opacity: 0; } }
 
-.scenes { --sm: 1; position: relative; height: calc(var(--n) * 150svh); background: var(--red); }
+.scenes { --sm: 1; position: relative; height: calc(var(--n) * 190svh); background: var(--red); }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; background: var(--red); }
-@media (max-width: 48rem) { .scenes { --sm: 1.9; height: calc(var(--n) * 135svh); } }
+@media (max-width: 48rem) { .scenes { --sm: 1.9; height: calc(var(--n) * 165svh); } }
 
 .bg { position: absolute; inset: 0; opacity: 0; }
 .bg0 { z-index: 0; opacity: 1; background: var(--red); }

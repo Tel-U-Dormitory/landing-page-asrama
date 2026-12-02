@@ -38,7 +38,7 @@
 .captionInner span { font-size: 1rem; color: rgba(255, 255, 255, .92); }
 
 /* ---------- Cerita udara: pelarutan foto dan gerak kamera ---------- */
-.story { height: 290vh; height: 290svh; background: #150b0b; }
+.story { height: 360vh; height: 360svh; background: #150b0b; }
 .storyStage { background: #150b0b; color: #fff; }
 .seg { --in: clamp(0, calc(var(--p) * var(--m) - var(--i) + 1), 1); --out: clamp(0, calc(var(--p) * var(--m) - var(--i)), 1); }
 .slide { position: absolute; inset: 0; }
@@ -55,7 +55,7 @@
 .counter::before { content: counter(s, decimal-leading-zero) " / " counter(t, decimal-leading-zero); }
 
 /* ---------- Dari dekat: scroll horizontal ---------- */
-.close { height: 250vh; height: 250svh; background: var(--brand-soft); }
+.close { height: 300vh; height: 300svh; background: var(--brand-soft); }
 .closeStage { background: var(--brand-soft); }
 .track { position: absolute; left: 0; top: 50%; display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.25rem); width: max-content; padding-inline: max(clamp(1rem, 4vw, 2rem), calc((100vw - 72rem) / 2 + clamp(1rem, 4vw, 2rem))) clamp(1rem, 4vw, 2rem); translate: calc(var(--p) * var(--travel, 0px) * -1) -50%; will-change: translate; }
 .closeIntro { flex: 0 0 min(82vw, 27rem); }
@@ -169,11 +169,11 @@
     scale: 1.14;
     translate: 0 var(--photo-depth, 0px);
   }
-  .story { height: 240svh; }
+  .story { height: 290svh; }
   .caption { bottom: max(3rem, 10svh); }
   .caption h2 { font-size: clamp(1.75rem, 8vw, 2.8rem); }
   .counter { bottom: max(1rem, env(safe-area-inset-bottom)); }
-  .close { height: 225svh; }
+  .close { height: 260svh; }
   .track { gap: .9rem; }
   .closeIntro { flex-basis: min(76vw, 21rem); }
   .closeIntro h2 { font-size: clamp(1.65rem, 7vw, 2.5rem); }
