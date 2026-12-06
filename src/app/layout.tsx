@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   // Read after a request arrives so one image can serve staging/production
   // origins without freezing NEXT_PUBLIC_* values at build time.
   await connection();
-  const siteUrl = publicSiteUrl(process.env.SITE_URL ?? (process.env.NODE_ENV !== "production" ? process.env.NEXT_PUBLIC_SITE_URL : undefined), process.env.NODE_ENV);
+  const siteUrl = publicSiteUrl(process.env.SITE_URL, process.env.NODE_ENV);
   return {
   metadataBase: siteUrl,
   title: { default: "Telkom University Dormitory", template: "%s | Telkom University Dormitory" },

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { fixtureAnnouncements, fixtureEvents, fixtureNews } from "./fixtures";
-import { fixturesEnabled, slugRepository } from "./repository";
+import { slugRepository } from "./repository";
 
 test("lists and direct event links expose only public fields and eligible events", async () => {
   const events = slugRepository(async () => fixtureEvents());
@@ -26,12 +26,6 @@ test("fixtures do not reference any image file", () => {
   expect(json).not.toContain("thumbnail");
 });
 
-test("fixtures require explicit development opt-in", () => {
-  expect(fixturesEnabled("development", "1")).toBe(true);
-  expect(fixturesEnabled("development")).toBe(false);
-  expect(fixturesEnabled("production", "1")).toBe(false);
-  expect(fixturesEnabled("test", "1")).toBe(false);
-});
 
 test("the detail lookup propagates source failures to the route error boundary", async () => {
   const source = slugRepository(async () => { throw new Error("source unavailable"); });

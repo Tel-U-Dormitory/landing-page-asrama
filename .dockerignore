@@ -15,4 +15,3 @@ out
 .env.*
 *.pem
 *.csv
-docker-compose*.yml

@@ -1,11 +1,12 @@
 import { expect, test } from "bun:test";
 import { publicSiteUrl } from "./site-url";
 
-test("site origin is runtime-configurable and production cannot inherit a development fallback", () => {
+test("site origin requires explicit configuration in every environment", () => {
   expect(publicSiteUrl("https://first.example.com", "production").origin).toBe("https://first.example.com");
   expect(publicSiteUrl("https://second.example.com", "production").origin).toBe("https://second.example.com");
   expect(() => publicSiteUrl(undefined, "production")).toThrow("required at runtime");
-  expect(publicSiteUrl(undefined, "development").origin).toBe("http://127.0.0.1:3002");
+  expect(() => publicSiteUrl(undefined, "development")).toThrow("required at runtime");
+  expect(() => publicSiteUrl(undefined, "test")).toThrow("required at runtime");
   expect(publicSiteUrl("http://127.0.0.1:3202", "production").origin).toBe("http://127.0.0.1:3202");
 });
 
