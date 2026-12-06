@@ -1,50 +1,66 @@
-# landing-page-asrama
+# Landing Page Asrama
 
-P1-02 Landing Page R&D Senior Resident Telkom University. Repository bersama untuk website publik dan integrasi kontennya. Implementasi awal mencakup halaman kegiatan, berita dan dokumentasi, serta pengumuman.
+Repository mandiri website publik Next.js. Panel editor dan backend CMS berada di
+repository RESORA; source landing page tidak menjadi aplikasi workspace RESORA.
+Branch integrasi: feat/cms-landing-page-integration pada masing-masing repository.
 
-## Menjalankan proyek
-
-Gunakan **Bun** sebagai JavaScript runtime sekaligus package manager. Bun digunakan untuk menjalankan aplikasi, mengelola dependensi, lockfile, script, pengujian, dan proses build.
-
-Pastikan Bun sudah terinstal sebelum menjalankan proyek.
-
-```sh
-bun --version
-```
-
-Install seluruh dependensi menggunakan lockfile:
+Gunakan runtime/package manager existing: Bun 1.4.3 dan bun.lock, serta Node 24 untuk build/container.
 
 ```sh
 bun install --frozen-lockfile
-```
-
-Jalankan development server:
-
-```sh
 bun run dev
 ```
 
-Buka `http://localhost:3000` untuk Beranda. Pilih **Jelajahi asrama** untuk menuju `/asrama` dan direktori gedung. Pengumuman tersedia di `/berita?kategori=pengumuman`. Halaman Prestasi menampilkan keadaan kosong selama sumber Prestasi CMS belum tersedia.
+Port development/start default 3002. Salin .env.example ke .env.local dan gunakan:
 
-Salin `.env.example` ke `.env.local` bila ingin mengaktifkan `PUBLIC_CONTENT_FIXTURES=1`. Mulai ulang dev server setelah mengubah variabel. Seluruh konten contoh berlabel simulasi dan fixture konten hanya aktif di development. Halaman menggunakan keadaan kosong sampai sumber data disambungkan.
+```dotenv
+CMS_API_BASE_URL=http://127.0.0.1:3100/api/public/cms
+SITE_URL=http://127.0.0.1:3002
+PUBLIC_CONTENT_FIXTURES=0
+```
 
-## Pemeriksaan
-
-Seluruh proses pemeriksaan dan build menggunakan Bun.
+CMS_API_BASE_URL dan SITE_URL dibaca server-only saat runtime. Jangan menaruh credential
+DB/auth/R2 ke env landing. Berita/dokumentasi/pengumuman/prestasi memakai public CMS API,
+no-store, timeout 5 detik dan tanpa fixture fallback. Event/SR belum memiliki adapter API;
+kontrak perluasannya sudah siap, tidak mengklaim endpoint Fase 6 sudah diimplementasikan.
 
 ```sh
 bun run lint
 bun run typecheck
 bun run test
 bun run build
-bun run start
+bun --no-env-file scripts/cms-landing-failures.ts
 ```
 
-## Struktur dan kontribusi
+Failure probe memerlukan production build, membuat upstream sintetis dan proses Next
+sementara pada :3103, lalu membersihkannya. Hasil disimpan di .local/cms-integration.
+Tidak memerlukan DB, credential atau akses R2.
 
-- `src/app` memuat route App Router dan layout minimum Next.js.
-- `src/features` memuat model publik, kartu fitur, dan sumber data.
-- `src/components/public-content` memuat tampilan bersama untuk tiga fitur publik.
-- [Arsitektur](docs/architecture.md), [integrasi Raihan](docs/integration-raihan.md), dan [alur Git](docs/git-workflow.md) menjelaskan cara mengembangkan dan menyambungkan fitur.
+[Kontrak CMS inti](docs/landing-page-api-contract.md) ·
+[Kontrak Fase 6](docs/landing-page-phase6-api-contract.md) ·
+[OpenAPI Fase 6](docs/phase6-public-api.openapi.json).
 
-Khairul menangani fondasi website. Raihan menangani konten publik dan Events. Daniel menangani CMS editorial dan R2. Jidan menangani Prestasi dan publikasi PX.
+## Container terpisah
+
+```sh
+docker build -t resora-cms-landing:container-test .
+```
+
+Build tidak memerlukan backend aktif atau env rahasia. Image standalone berjalan non-root;
+/healthz hanya memeriksa proses landing, tidak tergantung CMS. Untuk deployment yang
+sudah diotorisasi, docker-compose.yml memakai image immutable dan env runtime operator.
+Overlay docker-compose.same-host.yml dapat menghubungkan network CMS existing pada
+server yang sama. Server berbeda memakai API HTTPS dan media publik. Deployment tidak
+dijalankan oleh workflow ini; TLS, ingress, rate limit, CORS upload CMS dan UAT tetap perlu verifikasi.
+
+Integrasi lokal bersama tetap dapat dimulai dari checkout RESORA:
+
+```sh
+LANDING_REPO_PATH=/path/landing-page-asrama bun --no-env-file scripts/cms-local.ts landing
+```
+
+Path harus menunjuk checkout ini, bukan source yang disalin ke apps/landing.
+RESORA mempertahankan pengujian lintas aplikasi melalui HTTP dan Docker build context
+terpisah; kedua repository tidak saling mengimpor source atau berbagi node_modules.
+
+Laporan pengujian lintas repository tersedia pada [repository backend RESORA](https://github.com/Tel-U-Dormitory/resora/blob/feat/cms-landing-page-integration/docs/modules/cms/cross-repository-verification.md).

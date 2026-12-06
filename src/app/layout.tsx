@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/site/site-footer";
 import { PageTransition } from "@/components/site/page-transition";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
 import { PhotoParallax } from "@/components/site/photo-parallax";
 import { SiteHeader } from "@/components/site/site-header";
+import { publicSiteUrl } from "@/features/site-content/site-url";
 import "./globals.css";
 
 // Font di-host sendiri, jadi build tidak bergantung pada Google Fonts.
@@ -22,18 +24,18 @@ const display = localFont({
   display: "swap",
 });
 
-const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL;
-if (!configuredUrl && process.env.NODE_ENV === "production") {
-  console.warn("[layout] NEXT_PUBLIC_SITE_URL belum diatur. Metadata dan OG memakai http://localhost:3000.");
-}
-const siteUrl = configuredUrl ?? "http://localhost:3000";
-
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+export async function generateMetadata(): Promise<Metadata> {
+  // Read after a request arrives so one image can serve staging/production
+  // origins without freezing NEXT_PUBLIC_* values at build time.
+  await connection();
+  const siteUrl = publicSiteUrl(process.env.SITE_URL ?? (process.env.NODE_ENV !== "production" ? process.env.NEXT_PUBLIC_SITE_URL : undefined), process.env.NODE_ENV);
+  return {
+  metadataBase: siteUrl,
   title: { default: "Telkom University Dormitory", template: "%s | Telkom University Dormitory" },
   description: "Informasi kehidupan asrama, kegiatan, berita, dan profil Senior Resident Telkom University Dormitory.",
   openGraph: { type: "website", locale: "id_ID", siteName: "Telkom University Dormitory" },
-};
+  };
+}
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#e1112b" };
 

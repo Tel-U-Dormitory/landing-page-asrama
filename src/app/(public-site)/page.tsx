@@ -25,8 +25,8 @@ function emptyMessage(failed: boolean, empty: string) {
 export default async function HomePage() {
   const [eventList, newsList, announcementList] = await Promise.all([
     safeLoad(() => events.list()),
-    safeLoad(() => news.list()),
-    safeLoad(() => announcements.list()),
+    safeLoad(async () => (await news.list({ pageSize: 4 })).items),
+    safeLoad(async () => (await announcements.list({ pageSize: 3 })).items),
   ]);
 
   const featured = newsList.items.find((article) => article.thumbnail) ?? newsList.items[0];
@@ -83,7 +83,7 @@ export default async function HomePage() {
           {announcementList.items.length ? (
             <ul className={contentStyles.list}>
               {announcementList.items.slice(0, 3).map((item) => (
-                <li key={`${item.publishedAt}-${item.title}`} className={contentStyles.card}>
+                <li key={item.slug} className={contentStyles.card}>
                   <ContentDate value={item.publishedAt} />
                   <h3>{item.title}</h3>
                   <p>{item.summary}</p>

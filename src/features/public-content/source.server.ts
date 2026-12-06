@@ -1,7 +1,6 @@
 import "server-only";
-import type { AnnouncementRepository } from "@/features/announcements/model";
 import type { EventRepository } from "@/features/events/model";
-import type { NewsRepository } from "@/features/news/model";
+import { createCmsRepositories } from "./cms-client";
 import { fixturesEnabled, slugRepository } from "./repository";
 
 async function sourceFor<T>(select: (fixtures: typeof import("./fixtures")) => T[]): Promise<T[]> {
@@ -9,9 +8,6 @@ async function sourceFor<T>(select: (fixtures: typeof import("./fixtures")) => T
   return select(await import("./fixtures"));
 }
 
-// Replace each source here with the approved server adapter when its contract is available.
+// Events remain outside CMS integration; no fixture fallback is used for CMS.
 export const events: EventRepository = slugRepository(() => sourceFor((fixtures) => fixtures.fixtureEvents()));
-export const news: NewsRepository = slugRepository(() => sourceFor((fixtures) => fixtures.fixtureNews()));
-export const announcements: AnnouncementRepository = {
-  list: () => sourceFor((fixtures) => fixtures.fixtureAnnouncements()),
-};
+export const { news, announcements, achievements } = createCmsRepositories(() => process.env.CMS_API_BASE_URL);
