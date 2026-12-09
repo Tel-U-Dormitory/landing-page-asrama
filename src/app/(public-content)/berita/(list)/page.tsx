@@ -4,8 +4,9 @@ import { ContentDate, ContentPage, ListFeedback } from "@/components/public-cont
 import styles from "@/components/public-content/content.module.css";
 import { CategoryTabs } from "@/components/site/category-tabs";
 import { NewsCard } from "@/features/news/news-card";
-import { announcements, news } from "@/features/public-content/source.server";
+import { announcements, loadPhotoTour, news } from "@/features/public-content/source.server";
 import { lastPage, pageHref, readPage } from "@/features/public-content/pagination";
+import { pickPhoto } from "@/features/site-content/photo-helpers";
 
 export const metadata = { title: "Berita dan Pengumuman" };
 export const dynamic = "force-dynamic";
@@ -19,13 +20,16 @@ export default async function NewsPage({
   const active = kategori === "pengumuman" ? "pengumuman" : "berita";
   const page = readPage(requestedPage);
   const category = active === "pengumuman" ? active : undefined;
-  const result = active === "berita"
-    ? { kind: "berita" as const, ...await news.list({ page }) }
-    : { kind: "pengumuman" as const, ...await announcements.list({ page }) };
+  const [result, tour] = await Promise.all([
+    active === "berita"
+      ? news.list({ page }).then((r) => ({ kind: "berita" as const, ...r }))
+      : announcements.list({ page }).then((r) => ({ kind: "pengumuman" as const, ...r })),
+    loadPhotoTour(),
+  ]);
   if (page > lastPage(result)) redirect(pageHref("/berita", lastPage(result), category));
 
   return (
-    <ContentPage title="Berita dan Pengumuman" cover="news" intro="Ikuti kabar, dokumentasi, dan pengumuman resmi dari asrama.">
+    <ContentPage title="Berita dan Pengumuman" cover="news" coverPhoto={pickPhoto(tour.aerial, 1)} intro="Ikuti kabar, dokumentasi, dan pengumuman resmi dari asrama.">
       <CategoryTabs
         label="Kategori"
         scroll={false}

@@ -1,5 +1,5 @@
-// Consumer contract for phase 6. These endpoints are targets for the backend;
-// they are not connected to source.server.ts until backend implementation exists.
+// Consumer contract synchronized with RESORA v2 canonical OpenAPI 3.1 (P01).
+// Planned endpoints are NOT connected to source.server.ts until backend implementation exists.
 import type { PublicEvent } from "@/features/events/model";
 import type { PublicImage } from "@/features/news/model";
 import type { PublicBuilding, PublicSeniorResident } from "@/features/senior-residents/model";
@@ -7,32 +7,87 @@ import type { InfoItem } from "@/features/site-content/content";
 import type { Photo } from "@/features/site-content/story";
 import type { ContentPageResult, PageQuery } from "./pagination";
 
+export const coreCmsEndpoints = {
+  taxonomy: "/api/v1/public/cms/taxonomy",
+  contents: "/api/v1/public/cms/contents",
+  content: "/api/v1/public/cms/contents/{slug}",
+} as const;
+
 export const phase6Endpoints = {
-  events: "/api/public/events",
-  event: "/api/public/events/{slug}",
-  seniorResidents: "/api/public/senior-residents",
-  buildings: "/api/public/buildings",
-  page: "/api/public/cms/pages/{slug}",
-  photoTour: "/api/public/cms/photo-tours/asrama",
+  events: "/api/v1/public/cms/events",
+  event: "/api/v1/public/cms/events/{slug}",
+  seniorResidents: "/api/v1/public/cms/senior-residents",
+  buildings: "/api/v1/public/cms/buildings",
+  page: "/api/v1/public/cms/pages/{slug}",
+  photoTour: "/api/v1/public/cms/photo-tours/asrama",
 } as const;
 
 export type EventListQuery = PageQuery;
 export type SeniorResidentListQuery = { building?: string };
+
+export type ActivityImageAttachmentDto = {
+  kind: "IMAGE";
+  sortOrder: number;
+  image: PublicImage;
+  caption: string | null;
+};
+
+export type ActivityYouTubeVideoAttachmentDto = {
+  kind: "YOUTUBE_VIDEO";
+  sortOrder: number;
+  youtubeId: string;
+  title: string | null;
+  caption: string | null;
+  poster: PublicImage | null;
+};
+
+export type UploadedVideoPlaybackMethod = "HTTP_RANGE" | "HLS" | "DASH";
+
+export type UploadedVideoPlaybackDto = {
+  method: UploadedVideoPlaybackMethod;
+  url: string;
+  contentType: string;
+  width: number | null;
+  height: number | null;
+  durationSeconds: number | null;
+};
+
+export type ActivityUploadedVideoAttachmentDto = {
+  kind: "UPLOADED_VIDEO";
+  sortOrder: number;
+  playback: UploadedVideoPlaybackDto;
+  title: string | null;
+  caption: string | null;
+  poster: PublicImage | null;
+};
+
+export type ActivityMediaItemDto =
+  | ActivityImageAttachmentDto
+  | ActivityYouTubeVideoAttachmentDto
+  | ActivityUploadedVideoAttachmentDto;
+
 export type EventSummaryDto = {
   slug: string;
   title: string;
   summary: string | null;
   startsAt: string;
+  coverImage: PublicImage | null;
 };
-export type EventDetailDto = EventSummaryDto & { description: string | null };
+
+export type EventDetailDto = EventSummaryDto & {
+  description: string | null;
+  media: readonly ActivityMediaItemDto[];
+};
+
 export type EventListDto = ContentPageResult<EventSummaryDto>;
 export type SeniorResidentListDto = { items: readonly PublicSeniorResident[] };
 
-// Rich enough for the existing explorer, as well as the SR building filter.
+// Rich enough for the existing explorer and SR building filter.
+// Missing supplemental metadata for newly added active Identity buildings is null, never fabricated.
 export type BuildingDto = PublicBuilding & {
-  campusCode: string;
-  officialName: string;
-  group: "Putra" | "Putri";
+  campusCode: string | null;
+  officialName: string | null;
+  group: "Putra" | "Putri" | null;
   sortOrder: number;
 };
 export type BuildingListDto = { items: readonly BuildingDto[] };
@@ -44,7 +99,10 @@ export type PageSectionDto<Key extends string> = {
 };
 export type DormitoryPageDto = {
   slug: "asrama";
-  sections: readonly [PageSectionDto<"dorm-life">, PageSectionDto<"sr-organization">];
+  sections:
+    | readonly [PageSectionDto<"dorm-life">]
+    | readonly [PageSectionDto<"sr-organization">]
+    | readonly [PageSectionDto<"dorm-life">, PageSectionDto<"sr-organization">];
 };
 export type SeniorResidentPageDto = {
   slug: "senior-resident";

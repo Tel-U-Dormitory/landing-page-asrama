@@ -11,7 +11,7 @@ Hanya .env aplikasi yang menjadi sumber konfigurasi, dibaca loader Next.js exist
 
 ```dotenv
 CMS_API_BASE_URL=http://localhost:3000/api/public/cms
-SITE_URL=http://localhost:3002
+SITE_URL=http://localhost:3003
 ```
 
 Nilai mengikuti .env yang ditentukan pengguna, bukan alamat default dalam kode.
@@ -31,7 +31,7 @@ bun run lint
 bun run build
 ```
 
-Port dev/start frontend 3002. Build memakai Bun 1.4.3 dan Node 24, lockfile milik
+Port dev/start frontend 3003. Build memakai Bun 1.4.3 dan Node 24, lockfile milik
 repository ini. Dockerfile standalone berjalan non-root dan /healthz hanya liveness;
 build tidak mengambil konten CMS. Tidak menyediakan Compose overlay atau launcher
 pengujian yang mengganti environment/target API. Pengujian unit memakai mock in-memory,
@@ -40,3 +40,7 @@ tanpa memilih/mengubah database atau membuat credential aplikasi.
 [Kontrak CMS inti](docs/landing-page-api-contract.md) ·
 [Kontrak Fase 6](docs/landing-page-phase6-api-contract.md) ·
 [OpenAPI Fase 6](docs/phase6-public-api.openapi.json).
+
+## Dokumentasi implementasi dan handoff
+
+[Implementasi aktual dan laporan Fase 0](docs/implementation.md) — peta delapan sumber, seluruh consumer foto, hasil test/check, defect dan batas verifikasi. Status historis pada dokumen awal tidak mengalahkan laporan ini.

@@ -1,8 +1,4 @@
 import "server-only";
-import type { SeniorResidentRepository } from "./model";
+import { seniorResidents as cmsSeniorResidents } from "@/features/public-content/source.server";
 
-// No alternate data source: public profile API is not implemented yet.
-export const seniorResidents: SeniorResidentRepository = {
-  async buildings() { return []; },
-  async list() { return []; },
-};
+export const seniorResidents = cmsSeniorResidents;

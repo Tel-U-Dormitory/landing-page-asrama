@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { ContentDate, ContentPage } from "@/components/public-content/ui";
+import { ActivityMediaGallery } from "@/components/public-content/activity-media";
+import { ContentDate, ContentImage, ContentPage } from "@/components/public-content/ui";
 import styles from "@/components/public-content/content.module.css";
 import { events } from "@/features/public-content/source.server";
 
@@ -10,11 +11,15 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
   const event = await events.find(slug);
   if (!event) notFound();
 
+  const hasMediaGallery = Boolean(event.media?.length);
+
   return (
     <ContentPage title={event.title} back={{ href: "/events", label: "Semua kegiatan" }} shareable>
       <article className={styles.article}>
         <ContentDate value={event.startsAt} />
+        {!hasMediaGallery && event.thumbnail && <ContentImage image={event.thumbnail} />}
         {event.description && <p className={styles.body}>{event.description}</p>}
+        <ActivityMediaGallery media={event.media} />
       </article>
     </ContentPage>
   );

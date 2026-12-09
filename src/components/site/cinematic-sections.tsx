@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { aerial, closeUps } from "@/features/site-content/story";
+import { pickPhoto } from "@/features/site-content/photo-helpers";
+import type { Photo } from "@/features/site-content/story";
 import styles from "./cinematic.module.css";
 import { PinStage } from "./pin-stage";
 import siteStyles from "./site.module.css";
@@ -10,22 +11,28 @@ const vars = (values: Record<string, string | number>) => values as CSSPropertie
 const pad = (value: number) => String(value).padStart(2, "0");
 
 // Foto kawasan dan judul bergerak pada kecepatan berbeda.
-export function CinematicHero() {
-  const photo = aerial[0];
+export function CinematicHero({ aerial = [], closeUps = [] }: { aerial?: readonly Photo[]; closeUps?: readonly Photo[] }) {
+  const photo = pickPhoto(aerial, 0);
+  const frameA = pickPhoto(closeUps, 1);
+  const frameB = pickPhoto(aerial, 2);
   return (
     <section className={`${styles.pin} ${styles.hero}`} data-past="false">
       <PinStage pastAt={0.58} />
       <div className={`${styles.stage} ${styles.heroStage}`}>
         <div className={styles.heroPhoto} data-parallax>
           <div className={styles.heroImg}>
-            <Image className={styles.photo} src={photo.src} alt={photo.alt} fill preload sizes="100vw" style={{ objectPosition: photo.focus }} />
+            {photo && (
+              <Image unoptimized className={styles.photo} src={photo.src} alt={photo.alt} fill preload sizes="100vw" style={{ objectPosition: photo.focus }} />
+            )}
           </div>
           <div className={styles.scrim} />
         </div>
-        <div className={styles.heroFrames} aria-hidden="true">
-          <Image src={closeUps[1].src} alt="" width={360} height={400} sizes="20vw" />
-          <Image src={aerial[2].src} alt="" width={480} height={300} sizes="25vw" />
-        </div>
+        {(frameA || frameB) && (
+          <div className={styles.heroFrames} aria-hidden="true">
+            {frameA && <Image unoptimized src={frameA.src} alt="" width={360} height={400} sizes="20vw" />}
+            {frameB && <Image unoptimized src={frameB.src} alt="" width={480} height={300} sizes="25vw" />}
+          </div>
+        )}
 
         <div className={styles.heroCopy}>
           <div className={styles.copyCol}>
@@ -62,22 +69,23 @@ export function CinematicHero() {
 }
 
 // Foto saling memudar sepanjang guliran, dengan gerakan kamera yang berganti arah.
-export function AerialStory() {
+export function AerialStory({ aerial = [] }: { aerial?: readonly Photo[] }) {
   const total = aerial.length;
+  if (total === 0) return null;
   return (
     <section
       className={`${styles.pin} ${styles.story}`}
-      style={vars({ "--n": total, "--m": total - 1 })}
+      style={vars({ "--n": total, "--m": Math.max(1, total - 1) })}
       id="tur-foto"
       aria-label="Menjelajahi kawasan asrama dari udara"
     >
       <PinStage steps={total} />
       <div className={`${styles.stage} ${styles.storyStage}`}>
         {aerial.map((item, index) => (
-          <div key={item.src} className={`${styles.seg} ${styles.slide}`} style={vars({ "--i": index, "--dir": index % 2 ? -1 : 1 })}>
+          <div key={`${item.src}-${index}`} className={`${styles.seg} ${styles.slide}`} style={vars({ "--i": index, "--dir": index % 2 ? -1 : 1 })}>
             <div className={styles.slideVisual} data-parallax>
               <div className={styles.slideImg}>
-                <Image className={styles.photo} src={item.src} alt={item.alt} fill sizes="100vw" style={{ objectPosition: item.focus }} />
+                <Image unoptimized className={styles.photo} src={item.src} alt={item.alt} fill sizes="100vw" style={{ objectPosition: item.focus }} />
               </div>
               <div className={styles.scrim} />
             </div>
@@ -96,7 +104,8 @@ export function AerialStory() {
 }
 
 // Bab "Dari dekat": foto tingkat mata bergeser ke samping mengikuti scroll vertikal, dengan kedalaman berbeda di tiap foto.
-export function CloseUps() {
+export function CloseUps({ closeUps = [] }: { closeUps?: readonly Photo[] }) {
+  if (!closeUps.length) return null;
   const depth = [0.022, 0.034, 0.046, 0.028];
   return (
     <section className={`${styles.pin} ${styles.close}`} aria-labelledby="dekat-judul">
@@ -109,8 +118,8 @@ export function CloseUps() {
             <p>Susuri jalan di antara gedung, temukan pohon berbunga, lalu lihat senja dari lantai atas.</p>
           </div>
           {closeUps.map((item, index) => (
-            <figure key={item.src} className={styles.card} data-parallax style={vars({ "--f": depth[index % depth.length] })}>
-              <Image className={styles.cardImg} src={item.src} alt={item.alt} fill sizes="(max-width: 48rem) 70vw, 25rem" style={{ objectPosition: item.focus }} />
+            <figure key={`${item.src}-${index}`} className={styles.card} data-parallax style={vars({ "--f": depth[index % depth.length] })}>
+              <Image unoptimized className={styles.cardImg} src={item.src} alt={item.alt} fill sizes="(max-width: 48rem) 70vw, 25rem" style={{ objectPosition: item.focus }} />
               <figcaption>
                 <span>{pad(index + 1)}</span>
                 {item.title}

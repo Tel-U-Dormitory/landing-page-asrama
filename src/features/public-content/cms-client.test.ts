@@ -6,15 +6,15 @@ import { safeLoad } from "@/features/site-content/safe-load";
 const cover = { url: "https://media.example.com/cms/synthetic", alt: "Gambar sintetis", width: 128, height: 96 };
 const article = { slug: "simulasi-artikel", section: "ARTIKEL", category: "BERITA", title: "SIMULASI artikel", summary: null, coverImage: cover, publishedAt: "2026-12-06T00:00:00Z", updatedAt: "2026-12-06T00:00:00Z" };
 const envelope = (items: unknown[], page = 1, pageSize = 12, total = items.length) => ({ items, page, pageSize, total });
-const client = (payload: unknown, status = 200) => createCmsRepositories(() => "https://cms.example.com/api/public/cms", async () => Response.json(payload, { status }));
+const client = (payload: unknown, status = 200) => createCmsRepositories(() => "https://cms.example.com/api/v1/public/cms", async () => Response.json(payload, { status }));
 const log = spyOn(console, "error").mockImplementation(() => {});
 afterEach(() => log.mockClear());
 afterAll(() => log.mockRestore());
 
 test("list maps only public summary fields and sends the combined category query without cache or credentials", async () => {
-  const api = createCmsRepositories(() => "http://cms:3000/api/public/cms/", async (url, options) => {
+  const api = createCmsRepositories(() => "http://cms:3000/api/v1/public/cms/", async (url, options) => {
     const target = new URL(url);
-    expect(target.pathname).toBe("/api/public/cms/contents");
+    expect(target.pathname).toBe("/api/v1/public/cms/contents");
     expect(target.searchParams.get("categories")).toBe("BERITA,DOKUMENTASI");
     expect(target.searchParams.get("pageSize")).toBe("4");
     expect(options.cache).toBe("no-store");
@@ -39,7 +39,7 @@ test("detail retains cover in gallery, dimensions, plain text, and strips unrela
 });
 
 test("pagination forwards query and preserves total rather than merging separate categories", async () => {
-  const api = createCmsRepositories(() => "https://cms.example.com/api/public/cms", async (url) => {
+  const api = createCmsRepositories(() => "https://cms.example.com/api/v1/public/cms", async (url) => {
     expect(new URL(url).searchParams.get("page")).toBe("2");
     return Response.json(envelope([article], 2, 3, 4));
   });
@@ -48,7 +48,7 @@ test("pagination forwards query and preserves total rather than merging separate
 });
 
 test("announcements require server-provided summary and use the announcement filter", async () => {
-  const api = createCmsRepositories(() => "https://cms.example.com/api/public/cms", async (url) => {
+  const api = createCmsRepositories(() => "https://cms.example.com/api/v1/public/cms", async (url) => {
     const query = new URL(url).searchParams;
     expect(query.get("category")).toBe("PENGUMUMAN");
     expect(query.get("section")).toBe("ARTIKEL");
@@ -59,7 +59,7 @@ test("announcements require server-provided summary and use the announcement fil
 });
 
 test("achievements consume PRESTASI summaries without inventing a detail endpoint", async () => {
-  const api = createCmsRepositories(() => "https://cms.example.com/api/public/cms", async (url) => {
+  const api = createCmsRepositories(() => "https://cms.example.com/api/v1/public/cms", async (url) => {
     expect(new URL(url).searchParams.get("section")).toBe("PRESTASI");
     return Response.json(envelope([{ ...article, section: "PRESTASI", category: null }]));
   });

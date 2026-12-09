@@ -3,11 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { aerial, closeUps } from "@/features/site-content/story";
+import { buildScenePhotos } from "@/features/site-content/photo-helpers";
+import type { Photo } from "@/features/site-content/story";
 import btn from "./site.module.css";
 import styles from "./scenes.module.css";
 
-const photos = [aerial[0], aerial[1], aerial[2], aerial[3], closeUps[0], closeUps[1], closeUps[2], closeUps[3]];
 const vars = (values: Record<string, string | number>) => values as CSSProperties;
 
 type Obj = { k: "photo" | "coin" | "die" | "polaroid" | "sticker"; v?: "star" | "bolt" | "heart" | "hai"; x: number; y: number; s: number; d: number; r: number; p?: number; ar?: number; hm?: boolean };
@@ -76,7 +76,9 @@ function Sticker({ v }: { v: keyof typeof stickers }) {
   );
 }
 
-function Floater({ o, i }: { o: Obj; i: number }) {
+function Floater({ o, i, photos }: { o: Obj; i: number; photos: ReadonlyArray<Photo | undefined> }) {
+  const photo = o.p !== undefined ? photos[o.p] : undefined;
+  if ((o.k === "polaroid" || o.k === "photo") && !photo) return null;
   return (
     <span
       className={`${styles.o} ${styles[o.k]}`}
@@ -86,15 +88,15 @@ function Floater({ o, i }: { o: Obj; i: number }) {
       style={vars({ "--w": o.s, "--ar": o.ar ?? 1, "--i": i, "--bt": `${5 + (i % 4)}s` })}
     >
       <span className={styles.oIn}>
-        {o.k === "polaroid" && o.p !== undefined ? (
+        {o.k === "polaroid" && photo ? (
           <>
             <span className={styles.polImg}>
-              <Image src={photos[o.p].src} alt="" fill sizes="(max-width: 48rem) 40vw, 18vw" style={{ objectPosition: photos[o.p].focus }} />
+              <Image unoptimized src={photo.src} alt="" fill sizes="(max-width: 48rem) 40vw, 18vw" style={{ objectPosition: photo.focus }} />
             </span>
             <span className={styles.tape} />
           </>
-        ) : o.k === "photo" && o.p !== undefined ? (
-          <Image src={photos[o.p].src} alt="" fill sizes="(max-width: 48rem) 40vw, 18vw" style={{ objectPosition: photos[o.p].focus }} />
+        ) : o.k === "photo" && photo ? (
+          <Image unoptimized src={photo.src} alt="" fill sizes="(max-width: 48rem) 40vw, 18vw" style={{ objectPosition: photo.focus }} />
         ) : o.k === "sticker" && o.v ? <Sticker v={o.v} /> : <span className={styles.face} />}
       </span>
     </span>
@@ -118,8 +120,9 @@ const grow = (u: number) => 0.3 * Math.pow(46.7, Math.max(u, 0)); // skala kamer
 const T0 = 0.31; // adegan pertama sudah berukuran normal saat halaman dibuka
 const N = 4;
 
-export function HomeScenes() {
+export function HomeScenes({ aerial = [], closeUps = [] }: { aerial?: readonly Photo[]; closeUps?: readonly Photo[] }) {
   const sectionRef = useRef<HTMLElement>(null);
+  const scenePhotos = buildScenePhotos(aerial, closeUps);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -227,7 +230,7 @@ export function HomeScenes() {
       data-scene={k}
       style={{ ...vars({ "--k": k }), visibility: k === 0 ? "visible" : "hidden" }}
     >
-      <div className={styles.objs} aria-hidden="true">{objects[k].map((o, i) => <Floater key={i} o={o} i={i + k * 3} />)}</div>
+      <div className={styles.objs} aria-hidden="true">{objects[k].map((o, i) => <Floater key={i} o={o} i={i + k * 3} photos={scenePhotos} />)}</div>
       <div className={styles.textWrap} data-text style={k === 0 ? undefined : { transform: "scale(.3)", opacity: 0 }}>{children}</div>
       {extra}
     </div>

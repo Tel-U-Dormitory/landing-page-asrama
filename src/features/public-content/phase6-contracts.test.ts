@@ -3,29 +3,87 @@ import spec from "../../../docs/phase6-public-api.openapi.json";
 import { aerial, closeUps } from "@/features/site-content/story";
 import { dormBuildings } from "@/features/site-content/buildings";
 import {
-  phase6Endpoints, toExplorerBuilding, toInfoItems, toPhotos,
+  coreCmsEndpoints, phase6Endpoints, toExplorerBuilding, toInfoItems, toPhotos,
   toPublicBuilding, toPublicEvent, toPublicEventDetail, toPublicResident,
-  type BuildingDto, type ContentPageDto, type EventDetailDto, type PhotoTourDto,
+  type ActivityMediaItemDto, type BuildingDto, type ContentPageDto, type EventDetailDto, type PhotoTourDto,
 } from "./phase6-contracts";
 
-test("every frontend phase 6 endpoint exists in OpenAPI with anonymous GET only", () => {
-  expect(Object.keys(spec.paths).sort()).toEqual(Object.values(phase6Endpoints).sort());
-  for (const operation of Object.values(spec.paths)) {
+test("canonical OpenAPI 3.1 contains all core operational and planned endpoints with anonymous GET only", () => {
+  const allExpected = [...Object.values(coreCmsEndpoints), ...Object.values(phase6Endpoints)].sort();
+  expect(Object.keys(spec.paths).sort()).toEqual(allExpected);
+
+  const paths = spec.paths as Record<
+    string,
+    {
+      get: {
+        security: unknown[];
+        "x-implementation-status": string;
+        responses: Record<string, { headers?: { "Cache-Control"?: { schema?: { const?: string }; $ref?: string } } }>;
+      };
+    }
+  >;
+
+  for (const [path, operation] of Object.entries(paths)) {
     expect(Object.keys(operation)).toEqual(["get"]);
     expect(operation.get.security).toEqual([]);
-    expect(operation.get.responses["200"].headers["Cache-Control"].schema.const).toBe("no-store");
+    const cacheHeader = operation.get.responses["200"]?.headers?.["Cache-Control"];
+    if (path === coreCmsEndpoints.taxonomy) {
+      expect(operation.get["x-implementation-status"]).toBe("operational");
+      expect(cacheHeader?.schema?.const).toBe("public, max-age=60, stale-while-revalidate=60");
+    } else {
+      expect(cacheHeader?.$ref).toBe("#/components/headers/NoStore");
+      const operationalPaths = new Set<string>([
+        ...Object.values(coreCmsEndpoints),
+        ...Object.values(phase6Endpoints),
+      ]);
+      const expectedStatus = operationalPaths.has(path) ? "operational" : "planned";
+      expect(operation.get["x-implementation-status"]).toBe(expectedStatus);
+    }
   }
-  // Dangling refs otherwise make the backend handoff unusable.
-  const names = new Set(Object.keys(spec.components.schemas));
-  for (const match of JSON.stringify(spec).matchAll(/"\$ref":"#\/components\/schemas\/([^"/]+)"/g)) {
-    expect(names.has(match[1])).toBe(true);
+
+  // Dangling refs otherwise make the contract unusable.
+  const components = spec.components as Record<string, Record<string, unknown>>;
+  for (const match of JSON.stringify(spec).matchAll(/"\$ref":"#\/components\/([^"/]+)\/([^"/]+)"/g)) {
+    const [, section, name] = match;
+    expect(section && name && name in (components[section] ?? {})).toBe(true);
   }
 });
 
-test("event wire nulls fit existing list/detail models and private fields are not spread", () => {
+test("event wire nulls and discriminated media fit contract and private fields are not spread", () => {
+  const media: ActivityMediaItemDto[] = [
+    {
+      kind: "IMAGE",
+      sortOrder: 0,
+      image: { url: "https://cdn.example.com/public/cms/a.jpg", alt: "Foto", width: 1600, height: 900 },
+      caption: null,
+    },
+    {
+      kind: "YOUTUBE_VIDEO",
+      sortOrder: 1,
+      youtubeId: "dQw4w9WgXcQ",
+      title: "Aftermovie",
+      caption: null,
+      poster: null,
+    },
+    {
+      kind: "UPLOADED_VIDEO",
+      sortOrder: 2,
+      playback: {
+        method: "HTTP_RANGE",
+        url: "https://cdn.example.com/public/cms/clip.mp4",
+        contentType: "video/mp4",
+        width: 1280,
+        height: 720,
+        durationSeconds: 60,
+      },
+      title: "Clip",
+      caption: null,
+      poster: null,
+    },
+  ];
   const event = {
     slug: "test-event", title: "[TEST] Event", summary: null,
-    startsAt: "2026-12-06T01:00:00Z", description: null,
+    startsAt: "2026-12-06T01:00:00Z", description: null, coverImage: null, media,
     roster: ["PRIVATE"], createdByUserId: "PRIVATE", visibility: "VISIBLE",
   } satisfies EventDetailDto & { roster: string[]; createdByUserId: string; visibility: string };
   expect(toPublicEvent(event)).toEqual({ slug: event.slug, title: event.title, startsAt: event.startsAt, summary: undefined });
@@ -44,11 +102,18 @@ test("SR mapping retains exactly the six public fields even with unexpected acco
   expect(JSON.stringify(result)).not.toContain("PRIVATE");
 });
 
-test("building DTO serves both the existing explorer and minimal SR filter without metadata loss", () => {
+test("building DTO serves both the existing explorer, SR filter, and unconfigured active buildings", () => {
   const buildings: BuildingDto[] = dormBuildings.map((building, sortOrder) => ({ ...building, sortOrder }));
   expect(buildings.map(toExplorerBuilding)).toEqual(dormBuildings);
   expect(buildings.map(toPublicBuilding)).toEqual(dormBuildings.map(({ slug, name }) => ({ slug, name })));
   expect(buildings).toHaveLength(18);
+
+  const unconfigured: BuildingDto = {
+    slug: "gedung-13", name: "Gedung 13", campusCode: null, officialName: null, group: null, sortOrder: 1000,
+  };
+  expect(toExplorerBuilding(unconfigured)).toEqual({
+    slug: "gedung-13", name: "Gedung 13", campusCode: null, officialName: null, group: null,
+  });
 });
 
 test("fixed page slots preserve existing title/text shape, editorial plain text and empty cards", () => {

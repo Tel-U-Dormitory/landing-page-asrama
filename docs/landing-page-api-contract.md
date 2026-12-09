@@ -5,6 +5,8 @@ belum rilis/staging/UAT.** Keputusan D1–D5 didelegasikan pengguna pada Fase 1.
 Frontend berada di repository mandiri `landing-page-asrama`; backend di `resora-v2`.
 Branch integrasi dipakai pada masing-masing repository: `feat/cms-landing-page-integration`.
 
+> Audit 9 Desember 2026: [implementasi dan handoff P00](implementation.md). Referensi backend di bawah memakai sibling checkout `resora-v2/`, bukan repo lama `resora/`. Status fase pada dokumen 6 Desember adalah riwayat, bukan kelulusan roadmap P00–P11.
+
 ## 1. Cakupan dan arsitektur
 
 Konten inti: BERITA, DOKUMENTASI, PENGUMUMAN, PRESTASI. Event publik, profil SR,
@@ -21,11 +23,11 @@ Factory transport/validasi cms-client.ts terpisah agar dapat diuji tanpa runtime
 RSC; tidak membaca env atau database sendiri. Aplikasi landing tidak bergantung
 pada package DB/API/backend dan tidak meneruskan cookie editor atau credential R2.
 
-Bukti backend: [router](https://github.com/Tel-U-Dormitory/resora/blob/feat/cms-landing-page-integration/apps/server/src/public-cms.ts),
-[schema](https://github.com/Tel-U-Dormitory/resora/blob/feat/cms-landing-page-integration/packages/api/src/modules/cms/cms.contracts.ts),
-[DTO/query](https://github.com/Tel-U-Dormitory/resora/blob/feat/cms-landing-page-integration/packages/api/src/modules/cms/cms-public-read.ts),
-[fallback summary](https://github.com/Tel-U-Dormitory/resora/blob/feat/cms-landing-page-integration/packages/api/src/modules/cms/cms-public-summary.ts),
-[media](https://github.com/Tel-U-Dormitory/resora/blob/feat/cms-landing-page-integration/packages/api/src/modules/cms/cms-media-sync.ts).
+Bukti backend: [router](../../resora-v2/apps/server/src/public-cms.ts),
+[schema](../../resora-v2/packages/api/src/modules/cms/cms.contracts.ts),
+[DTO/query](../../resora-v2/packages/api/src/modules/cms/cms-public-read.ts),
+[fallback summary](../../resora-v2/packages/api/src/modules/cms/cms-public-summary.ts),
+[media](../../resora-v2/packages/api/src/modules/cms/cms-media-sync.ts).
 Bukti frontend: [adapter](../src/features/public-content/cms-client.ts),
 [server-only source](../src/features/public-content/source.server.ts),
 [pagination](../src/features/public-content/pagination.ts).

@@ -7,6 +7,7 @@ import { PageTransition } from "@/components/site/page-transition";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
 import { PhotoParallax } from "@/components/site/photo-parallax";
 import { SiteHeader } from "@/components/site/site-header";
+import { loadPhotoTour } from "@/features/public-content/source.server";
 import { publicSiteUrl } from "@/features/site-content/site-url";
 import "./globals.css";
 
@@ -39,7 +40,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#e1112b" };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const tour = await loadPhotoTour();
   return (
     <html lang="id" className={`${sans.variable} ${display.variable}`} data-scroll-behavior="smooth" data-tone="dark">
       <body>
@@ -48,7 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <PhotoParallax />
         <SiteHeader />
         <PageTransition>{children}</PageTransition>
-        <SiteFooter />
+        <SiteFooter aerial={tour.aerial} closeUps={tour.closeUps} />
       </body>
     </html>
   );
