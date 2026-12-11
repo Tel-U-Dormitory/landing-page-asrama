@@ -1,17 +1,34 @@
 import "server-only";
-import type { AnnouncementRepository } from "@/features/announcements/model";
-import type { EventRepository } from "@/features/events/model";
-import type { NewsRepository } from "@/features/news/model";
-import { fixturesEnabled, slugRepository } from "./repository";
+import { cache } from "react";
+import type { Photo } from "@/features/site-content/story";
+import { createCmsRepositories } from "./cms-client";
 
-async function sourceFor<T>(select: (fixtures: typeof import("./fixtures")) => T[]): Promise<T[]> {
-  if (!fixturesEnabled(process.env.NODE_ENV, process.env.PUBLIC_CONTENT_FIXTURES)) return [];
-  return select(await import("./fixtures"));
-}
+const repositories = createCmsRepositories(() => process.env.CMS_API_BASE_URL);
 
-// Replace each source here with the approved server adapter when its contract is available.
-export const events: EventRepository = slugRepository(() => sourceFor((fixtures) => fixtures.fixtureEvents()));
-export const news: NewsRepository = slugRepository(() => sourceFor((fixtures) => fixtures.fixtureNews()));
-export const announcements: AnnouncementRepository = {
-  list: () => sourceFor((fixtures) => fixtures.fixtureAnnouncements()),
-};
+export const {
+  news,
+  announcements,
+  achievements,
+  events,
+  buildings,
+  seniorResidents,
+  pages,
+  photoTour,
+} = repositories;
+
+// Request-scoped cached loader so RootLayout, ContentPage, and page bodies share one
+// origin fetch per request without ever crashing or falling back to hardcoded fixtures.
+export const loadPhotoTour = cache(async (): Promise<{
+  aerial: Photo[];
+  closeUps: Photo[];
+  failed: boolean;
+}> => {
+  try {
+    const tour = await photoTour.getAsrama();
+    return tour
+      ? { aerial: tour.aerial, closeUps: tour.closeUps, failed: false }
+      : { aerial: [], closeUps: [], failed: false };
+  } catch {
+    return { aerial: [], closeUps: [], failed: true };
+  }
+});

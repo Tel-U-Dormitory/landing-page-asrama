@@ -45,6 +45,8 @@
 .date { display: inline-flex; align-items: center; gap: .4rem; width: fit-content; padding: .2rem .75rem; border-radius: 999px; background: var(--brand-soft); color: var(--red-deep); font-size: .78rem; font-weight: 800; }
 .date::before { content: ""; width: .4rem; height: .4rem; border-radius: 50%; background: currentColor; }
 .body { max-width: 70ch; font-size: 1.08rem; white-space: pre-wrap; }
+.pagination { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+.pagination p { margin: 0; color: var(--body); }
 
 .media { margin: 0 0 1rem; overflow: hidden; border-radius: var(--radius-sm); }
 .media img { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .5s var(--ease); }
@@ -65,3 +67,4 @@
   .grid { grid-template-columns: minmax(0, 1fr); }
   .masthead { padding-bottom: clamp(9rem, 38vw, 12rem); }
 }
+@media (max-width: 48rem) { .cover { animation: none; } }

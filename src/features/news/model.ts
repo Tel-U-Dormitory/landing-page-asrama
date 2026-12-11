@@ -1,16 +1,18 @@
 export type PublicImage = { url: string; alt: string; width: number; height: number };
 
-export type PublicNews = {
+import type { ContentPageResult, PageQuery } from "@/features/public-content/pagination";
+
+export type PublicNewsSummary = {
   slug: string;
   title: string;
   summary?: string;
-  body: string;
   publishedAt?: string;
   thumbnail?: PublicImage;
-  gallery?: readonly PublicImage[];
 };
 
+export type PublicNews = PublicNewsSummary & { body: string; gallery?: readonly PublicImage[] };
+
 export interface NewsRepository {
-  list(): Promise<readonly PublicNews[]>;
+  list(query?: PageQuery): Promise<ContentPageResult<PublicNewsSummary>>;
   find(slug: string): Promise<PublicNews | undefined>;
 }
