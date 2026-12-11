@@ -1,11 +1,10 @@
 @keyframes bob { from { transform: translateY(-.8%) rotate(-1.6deg); } to { transform: translateY(1%) rotate(2deg); } }
 @keyframes spin { from { transform: perspective(520px) rotateY(0deg); } to { transform: perspective(520px) rotateY(360deg); } }
 @keyframes tumble { from { transform: perspective(520px) rotate3d(1, 1, 0, -18deg) rotate(-6deg); } to { transform: perspective(520px) rotate3d(1, -1, .3, 24deg) rotate(8deg); } }
-@keyframes cueDot { 0% { translate: 0 0; opacity: 0; } 30% { opacity: 1; } 100% { translate: 0 1rem; opacity: 0; } }
 
-.scenes { --sm: 1; position: relative; height: calc(var(--n) * 190svh); background: var(--red); }
+.scenes { --sm: 1; position: relative; height: calc(var(--n) * 140svh); background: var(--red); }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; background: var(--red); }
-@media (max-width: 48rem) { .scenes { --sm: 1.9; height: calc(var(--n) * 165svh); } }
+@media (max-width: 48rem) { .scenes { --sm: 1.9; height: calc(var(--n) * 115svh); } }
 
 .bg { position: absolute; inset: 0; opacity: 0; }
 .bg0 { z-index: 0; opacity: 1; background: var(--red); }
@@ -25,11 +24,11 @@
   --fs: min(11vw, calc(88vw / (var(--ch) * .43)), 18svh);
   margin: 0; font-family: var(--display); font-size: var(--fs); font-weight: 400; line-height: .96; letter-spacing: .01em; text-transform: uppercase; text-wrap: nowrap;
 }
-.line, .l1, .l2 { display: block; }
+.line, .l1, .l2 { display: block; width: max-content; margin-inline: auto; }
 .s0 .stmt { --fs: min(8.2vw, calc(90vw / (19 * .43)), 9svh); }
 .s0 .l2 { font-size: calc(var(--fs) * 1.89); line-height: .9; }
 @media (max-width: 48rem) {
-  .stmt { --fs: calc(88vw / (var(--ch) * .43)); }
+  .stmt { --fs: calc(80vw / (var(--ch) * .43)); }
   .s0 .stmt { --fs: calc(90vw / (19 * .43)); }
 }
 
@@ -43,8 +42,8 @@
   transition: transform .45s var(--ease-back), opacity .25s, color .2s, visibility 0s;
 }
 .hlPill:hover { transform: translateY(-.1em); }
-.hlWord { color: var(--hl); white-space: nowrap; text-shadow: 0.0055em 0.0055em 0 var(--ex), 0.0110em 0.0110em 0 var(--ex), 0.0165em 0.0165em 0 var(--ex), 0.0220em 0.0220em 0 var(--ex), 0.0275em 0.0275em 0 var(--ex), 0.0330em 0.0330em 0 var(--ex), 0.0385em 0.0385em 0 var(--ex), 0.0440em 0.0440em 0 var(--ex), 0.0495em 0.0495em 0 var(--ex), 0.0550em 0.0550em 0 var(--ex), 0.0605em 0.0605em 0 var(--ex), 0.0660em 0.0660em 0 var(--ex), 0.0715em 0.0715em 0 var(--ex), 0.0770em 0.0770em 0 var(--ex), 0.0825em 0.0825em 0 var(--ex), 0.0880em 0.0880em 0 var(--ex), 0.0935em 0.0935em 0 var(--ex), 0.0990em 0.0990em 0 var(--ex), 0.1045em 0.1045em 0 var(--ex), 0.1100em 0.1100em 0 var(--ex); }
-.hlLetter { display: inline-block; opacity: 0; transform: perspective(500px) rotateX(-110deg) translateY(.25em); transform-origin: 50% 100%; transition: transform .6s var(--ease-back), opacity .2s; transition-delay: calc(var(--k) * 70ms); }
+.hlWord { color: var(--hl); white-space: nowrap; text-shadow: .028em .028em 0 var(--ex), .055em .055em 0 var(--ex), .082em .082em 0 var(--ex), .11em .11em 0 var(--ex); }
+.hlLetter { display: inline-block; opacity: 0; transform: perspective(500px) rotateX(-110deg) translateY(.25em); transform-origin: 50% 100%; transition: transform .35s var(--ease-back), opacity .15s; transition-delay: calc(var(--k) * 25ms); }
 .hl[data-hl="pill"] .hlWord { visibility: hidden; }
 .hl[data-hl="block"] .hlPill { color: transparent; transform: scale(.9); }
 .hl[data-hl="block"] .hlWord { visibility: hidden; }
@@ -53,7 +52,8 @@
 
 /* Objek melayang */
 .objs { position: absolute; inset: 0; pointer-events: none; }
-.o { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * 1vw * var(--sm)); pointer-events: none; will-change: transform, opacity; }
+.o { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * 1vw * var(--sm)); pointer-events: none; }
+.scene[data-live] .o { will-change: transform, opacity; }
 .oIn { position: relative; display: block; width: 100%; aspect-ratio: var(--ar, 1); animation: bob var(--bt, 6s) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.83s); }
 .photo .oIn { overflow: hidden; border-radius: 14% / 18%; background: #c4485a; box-shadow: 0 1.2rem 2.6rem rgb(30 0 6 / .38); }
 .photo .oIn img { object-fit: cover; }
@@ -72,8 +72,16 @@
 .overlay { position: absolute; inset: 0; z-index: calc(11 + var(--k) * 2); opacity: 0; visibility: hidden; background: #fff8f0; }
 .overlay[data-overlay="3"] { background: var(--red); }
 
-.cue { position: absolute; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); z-index: 50; translate: -50% 0; width: 1.9rem; height: 3rem; border: .17rem solid #fff; border-radius: 999px; }
-.cue::before { content: ""; position: absolute; left: 50%; top: .55rem; width: .22rem; height: .55rem; margin-left: -.11rem; border-radius: 2px; background: #fff; animation: cueDot 1.6s ease-in-out infinite; }
+.skip { position: absolute; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 50; display: inline-flex; align-items: center; min-height: 2.75rem; padding: .4rem 1rem; border-radius: 999px; background: var(--cream); color: var(--red); box-shadow: 0 .15rem .6rem rgb(30 0 6 / .3); font-size: .85rem; font-weight: 800; text-decoration: none; }
+
+/* HP: separuh objek saja dan tanpa animasi tak berujung, supaya scroll ringan. */
+@media (max-width: 48rem) {
+  .skip { left: 50%; right: auto; translate: -50% 0; white-space: nowrap; }
+  .o[data-hm], .o[data-extra] { display: none; }
+  .oIn, .coin .face, .die .face { animation: none; }
+}
+.scenes[data-lite] .objs { display: none; }
+.scenes[data-lite] .hlLetter { transition: opacity .15s; transform: none; }
 
 .sceneCta { display: none; margin-top: 1.5rem; }
 
@@ -81,7 +89,7 @@
 @media (prefers-reduced-motion: reduce), (scripting: none) {
   .scenes { height: auto; }
   .stage { position: static; height: auto; overflow: visible; }
-  .bg, .overlay, .objs, .cue { display: none; }
+  .bg, .overlay, .objs, .skip { display: none; }
   .stmt { --fs: min(9.5vw, 12svh); }
   .scene { position: relative; inset: auto; min-height: 100svh; visibility: visible !important; background: var(--red); padding-block: 6rem 4rem; flex-direction: column; }
   .s2 { background: var(--crimson); }

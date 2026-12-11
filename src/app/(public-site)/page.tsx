@@ -18,9 +18,7 @@ export const dynamic = "force-dynamic";
 
 const vars = (values: Record<string, string | number>) => values as CSSProperties;
 
-function emptyMessage(failed: boolean, empty: string) {
-  return failed ? "Konten belum dapat dimuat saat ini." : empty;
-}
+const failedMessage = "Konten belum dapat dimuat saat ini.";
 
 export default async function HomePage() {
   const [eventList, newsList, announcementList, asramaPageResult, tour] = await Promise.all([
@@ -41,11 +39,18 @@ export default async function HomePage() {
   const newsFloatAerial = pickPhoto(tour.aerial, 2);
   const newsFloatCloseUp = pickPhoto(tour.closeUps, 0);
 
+  // Bagian tanpa konten tidak ditampilkan; bagian yang gagal dimuat tetap diberi tahu.
+  const showEvents = eventList.items.length > 0 || eventList.failed;
+  const showNews = otherNews.length > 0 || newsList.failed;
+  const showAnnouncements = announcementList.items.length > 0 || announcementList.failed;
+  const showDormLife = Boolean(dormLifeSection) || asramaPageResult.failed;
+  const nothing = !showEvents && !featured && !showNews && !showAnnouncements && !showDormLife;
+
   return (
     <main id="konten">
       <HomeScenes aerial={tour.aerial} closeUps={tour.closeUps} />
 
-      <section className={styles.newsHero} data-tone="dark" aria-labelledby="kabar-judul">
+      <section id="kabar" className={styles.newsHero} data-tone="dark" aria-labelledby="kabar-judul">
         {newsFloatAerial && (
           <span className={styles.floatCard} aria-hidden="true" style={vars({ "--w": "clamp(6.5rem, 17vw, 16rem)", "--ar": 1.35, "--r": "-8deg", left: "4%", top: "16%" })}>
             <Image unoptimized src={newsFloatAerial.src} alt="" fill sizes="(max-width: 48rem) 30vw, 17vw" style={{ objectPosition: newsFloatAerial.focus }} />
@@ -61,13 +66,19 @@ export default async function HomePage() {
       </section>
 
       <div className={styles.sheet} data-tone="light">
-        <HomeSection id="kegiatan" title="Kegiatan terbaru" href="/events">
+        {nothing && (
+          <div className={`${styles.section} ${styles.container}`}>
+            <SectionFeedback message="Belum ada kabar yang diterbitkan." />
+          </div>
+        )}
+
+        {showEvents && <HomeSection id="kegiatan" title="Kegiatan terbaru" href="/events">
           {eventList.items.length ? (
             <ul className={contentStyles.grid}>
               {eventList.items.slice(0, 3).map((event) => <li key={event.slug}><EventCard event={event} /></li>)}
             </ul>
-          ) : <SectionFeedback message={emptyMessage(eventList.failed, "Belum ada kegiatan publik.")} />}
-        </HomeSection>
+          ) : <SectionFeedback message={failedMessage} />}
+        </HomeSection>}
 
         {featured && (
           <HomeSection id="unggulan" title="Konten unggulan">
@@ -82,17 +93,17 @@ export default async function HomePage() {
           </HomeSection>
         )}
 
-        {(otherNews.length > 0 || !featured) && (
+        {showNews && (
           <HomeSection id="berita" title="Berita dan dokumentasi" href="/berita">
             {otherNews.length ? (
               <ul className={contentStyles.grid}>
                 {otherNews.map((article) => <li key={article.slug}><NewsCard article={article} /></li>)}
               </ul>
-            ) : <SectionFeedback message={emptyMessage(newsList.failed, "Belum ada berita yang diterbitkan.")} />}
+            ) : <SectionFeedback message={failedMessage} />}
           </HomeSection>
         )}
 
-        <HomeSection id="pengumuman" title="Pengumuman" href="/berita?kategori=pengumuman">
+        {showAnnouncements && <HomeSection id="pengumuman" title="Pengumuman" href="/berita?kategori=pengumuman">
           {announcementList.items.length ? (
             <ul className={contentStyles.list}>
               {announcementList.items.slice(0, 3).map((item) => (
@@ -103,20 +114,20 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
-          ) : <SectionFeedback message={emptyMessage(announcementList.failed, "Belum ada pengumuman resmi yang diterbitkan.")} />}
-        </HomeSection>
+          ) : <SectionFeedback message={failedMessage} />}
+        </HomeSection>}
 
-        <HomeSection id="asrama" title="Kehidupan asrama" href="/asrama" linkLabel="Jelajahi asrama">
+        {showDormLife && <HomeSection id="asrama" title="Kehidupan asrama" href="/asrama" linkLabel="Jelajahi asrama">
           {dormLifeSection ? (
             <>
               {dormLifeSection.intro && <p className={styles.intro}>{dormLifeSection.intro}</p>}
               <InfoGrid items={toInfoItems(dormLifeSection)} />
             </>
-          ) : <SectionFeedback message={emptyMessage(asramaPageResult.failed, "Informasi kehidupan asrama belum diterbitkan.")} />}
-        </HomeSection>
+          ) : <SectionFeedback message={failedMessage} />}
+        </HomeSection>}
       </div>
 
-      <section className={styles.band} data-tone="dark" aria-labelledby="organisasi-judul">
+      {(srOrgSection || asramaPageResult.failed) && <section className={styles.band} data-tone="dark" aria-labelledby="organisasi-judul">
         <div className={`${styles.container} ${styles.bandInner}`}>
           <div className={styles.sectionHead}>
             <h2 id="organisasi-judul">Organisasi Senior Resident</h2>
@@ -126,9 +137,9 @@ export default async function HomePage() {
               {srOrgSection.intro && <p className={styles.intro}>{srOrgSection.intro}</p>}
               <InfoGrid items={toInfoItems(srOrgSection)} />
             </>
-          ) : <SectionFeedback message={emptyMessage(asramaPageResult.failed, "Informasi organisasi Senior Resident belum diterbitkan.")} />}
+          ) : <SectionFeedback message={failedMessage} />}
         </div>
-      </section>
+      </section>}
     </main>
   );
 }

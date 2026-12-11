@@ -1,72 +1,11 @@
 import Image from "next/image";
-import Link from "next/link";
 import type { CSSProperties } from "react";
-import { pickPhoto } from "@/features/site-content/photo-helpers";
 import type { Photo } from "@/features/site-content/story";
 import styles from "./cinematic.module.css";
 import { PinStage } from "./pin-stage";
-import siteStyles from "./site.module.css";
 
 const vars = (values: Record<string, string | number>) => values as CSSProperties;
 const pad = (value: number) => String(value).padStart(2, "0");
-
-// Foto kawasan dan judul bergerak pada kecepatan berbeda.
-export function CinematicHero({ aerial = [], closeUps = [] }: { aerial?: readonly Photo[]; closeUps?: readonly Photo[] }) {
-  const photo = pickPhoto(aerial, 0);
-  const frameA = pickPhoto(closeUps, 1);
-  const frameB = pickPhoto(aerial, 2);
-  return (
-    <section className={`${styles.pin} ${styles.hero}`} data-past="false">
-      <PinStage pastAt={0.58} />
-      <div className={`${styles.stage} ${styles.heroStage}`}>
-        <div className={styles.heroPhoto} data-parallax>
-          <div className={styles.heroImg}>
-            {photo && (
-              <Image unoptimized className={styles.photo} src={photo.src} alt={photo.alt} fill preload sizes="100vw" style={{ objectPosition: photo.focus }} />
-            )}
-          </div>
-          <div className={styles.scrim} />
-        </div>
-        {(frameA || frameB) && (
-          <div className={styles.heroFrames} aria-hidden="true">
-            {frameA && <Image unoptimized src={frameA.src} alt="" width={360} height={400} sizes="20vw" />}
-            {frameB && <Image unoptimized src={frameB.src} alt="" width={480} height={300} sizes="25vw" />}
-          </div>
-        )}
-
-        <div className={styles.heroCopy}>
-          <div className={styles.copyCol}>
-            <div className={styles.copyBox}>
-              <span className={styles.eyebrow}>Asrama Putra dan Putri</span>
-              <h1 className={styles.heroTitle} aria-label="Telkom University Dormitory">
-                {["Telkom University", "Dormitory"].map((word, index) => (
-                  <span key={word} className={styles.word} aria-hidden="true">
-                    <span style={vars({ "--d": `${index * 110}ms` })}>{word}</span>
-                  </span>
-                ))}
-              </h1>
-              <p className={styles.heroText}>
-                Informasi kehidupan asrama, kegiatan, berita, dan profil Senior Resident Asrama Putra dan Putri Telkom University.
-              </p>
-              <div className={styles.actions}>
-                <Link className={`${siteStyles.btn} ${siteStyles.btnLight}`} href="/asrama" prefetch={false}>Jelajahi asrama</Link>
-                <Link className={`${siteStyles.btn} ${siteStyles.btnOutline}`} href="/events" prefetch={false}>Lihat kegiatan</Link>
-              </div>
-              <Link href="/senior-resident" className={styles.cue} prefetch={false}>Kenali Senior Resident</Link>
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.heroCaption}>
-          <div className={styles.captionInner}>
-            <strong>Menjelajahi kawasan asrama</strong>
-            <span>Dari udara hingga ke sudut-sudut hunian.</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 // Foto saling memudar sepanjang guliran, dengan gerakan kamera yang berganti arah.
 export function AerialStory({ aerial = [] }: { aerial?: readonly Photo[] }) {
@@ -108,7 +47,7 @@ export function CloseUps({ closeUps = [] }: { closeUps?: readonly Photo[] }) {
   if (!closeUps.length) return null;
   const depth = [0.022, 0.034, 0.046, 0.028];
   return (
-    <section className={`${styles.pin} ${styles.close}`} aria-labelledby="dekat-judul">
+    <section className={`${styles.pin} ${styles.close}`} data-tone="light" aria-labelledby="dekat-judul">
       <PinStage />
       <div className={`${styles.stage} ${styles.closeStage}`}>
         <div className={styles.track} data-track>

@@ -31,7 +31,9 @@ export default async function DormitoryPage() {
   const srOrgSection = pageResult.items.find((s) => s.key === "sr-organization");
 
   return (
-    <ContentPage title="Kehidupan asrama" cover="dormitory" coverPhoto={pickPhoto(tour.aerial, 0)} intro="Lihat kawasan asrama dari udara, susuri jalur di antara gedung, atau langsung pilih gedung yang ingin kamu kenali." afterContent={
+    <ContentPage title="Kehidupan asrama" cover="dormitory" coverPhoto={pickPhoto(tour.aerial, 0)} intro={tour.aerial.length > 0
+      ? "Lihat kawasan asrama dari udara, susuri jalur di antara gedung, atau langsung pilih gedung yang ingin kamu kenali."
+      : "Kenali kehidupan bersama di asrama dan pilih gedung yang ingin kamu kenali."} afterContent={
       <>
         <AerialStory aerial={tour.aerial} />
         <CloseUps closeUps={tour.closeUps} />
