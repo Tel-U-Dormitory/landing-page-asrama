@@ -43,7 +43,7 @@ repository serta proses/container terpisah.
 | SR | `/senior-resident`, `/asrama` membaca daftar untuk link gedung | slug,name,role,buildingSlug,buildingName,periodLabel | `senior-residents/source.server.ts`: buildings/list selalu[] → Identity melalui API RESORA. |
 | Gedung | `/asrama` BuildingExplorer; filter `/senior-resident?gedung=` | slug,name,campusCode,officialName,group; target sortOrder | Explorer memakai18 konstanta `site-content/buildings.ts`; filter SR masih[]. Target katalog semua gedung aktif, tidak diturunkan dari daftar SR. |
 | Informasi | `/` dorm-life/sr-organization; `/asrama` keduanya; `/senior-resident` sr-roles | slug halaman, section.key,intro,ordered items{title,text} | `site-content/content.ts` → target `/api/public/cms/pages/{slug}`. |
-| Tur foto | Beranda, CinematicHero/AerialStory/CloseUps, cover halaman dan footer | image{url,alt,width,height},title,narrative,focus,sortOrder; aerial/closeUps | `site-content/story.ts` dan aset lokal → target `/api/public/cms/photo-tours/asrama`. |
+| Tur foto | Beranda, AerialStory/CloseUps, cover halaman dan footer | image{url,alt,width,height},title,narrative,focus,sortOrder; aerial/closeUps | `site-content/story.ts` dan aset lokal → target `/api/public/cms/photo-tours/asrama`. |
 
 Route `/profil-sr` redirect ke `/senior-resident`, mempertahankan query gedung dan anchor.
 `/healthz` hanya liveness, tidak memverifikasi dependency CMS/DB/R2. Detail berita/event

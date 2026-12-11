@@ -10,7 +10,7 @@ Event/profil SR belum memiliki adapter API dan tetap kosong; kontrak Fase 6 suda
 Hanya .env aplikasi yang menjadi sumber konfigurasi, dibaca loader Next.js existing:
 
 ```dotenv
-CMS_API_BASE_URL=http://localhost:3000/api/public/cms
+CMS_API_BASE_URL=http://localhost:3000/api/v1/public/cms
 SITE_URL=http://localhost:3003
 ```
 

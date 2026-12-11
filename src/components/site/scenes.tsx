@@ -30,7 +30,7 @@ const objects: Obj[][] = [
     { k: "coin", x: 30, y: 33, s: 2.4, d: 0.8, r: 22 },
     { k: "coin", x: 0, y: -41, s: 2, d: 0.6, r: 0 },
     { k: "coin", x: 44, y: 5, s: 4.4, d: 1.4, r: -16 },
-    { k: "die", x: -43, y: 3, s: 5, d: 1.1, r: 18 },
+    { k: "die", x: -43, y: 3, s: 5, d: 1.1, r: 18, hm: true },
   ],
   [
     { k: "photo", p: 2, x: -32, y: -25, s: 16, d: 1.25, r: -4, ar: 1.45 },
@@ -83,6 +83,7 @@ function Floater({ o, i, photos }: { o: Obj; i: number; photos: ReadonlyArray<Ph
     <span
       className={`${styles.o} ${styles[o.k]}`}
       data-o=""
+      data-extra={i % 2 ? "" : undefined}
       data-x={o.x} data-y={o.y} data-d={o.d} data-r={o.r}
       data-hm={o.hm ? "" : undefined}
       style={vars({ "--w": o.s, "--ar": o.ar ?? 1, "--i": i, "--bt": `${5 + (i % 4)}s` })}
@@ -116,7 +117,8 @@ function Highlight({ pill, href, word }: { pill: string; href: string; word: str
 
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const smooth = (a: number, b: number, value: number) => { const t = clamp((value - a) / (b - a)); return t * t * (3 - 2 * t); };
-const grow = (u: number) => 0.3 * Math.pow(46.7, Math.max(u, 0)); // skala kamera: kecil -> normal -> raksasa
+// skala kamera: kecil -> normal (ditahan supaya terbaca) -> zoom keluar saat teks memudar
+const grow = (u: number) => (0.55 + 0.45 * smooth(-0.05, 0.28, u) + 0.08 * smooth(0.28, 0.75, u)) * Math.pow(2.4, smooth(0.72, 1, u));
 const T0 = 0.31; // adegan pertama sudah berukuran normal saat halaman dibuka
 const N = 4;
 
@@ -131,22 +133,40 @@ export function HomeScenes({ aerial = [], closeUps = [] }: { aerial?: readonly P
     if (reduce.matches) return;
 
     const stage = section.querySelector<HTMLElement>("[data-stage]")!;
+    // Perangkat lemah atau mode hemat data: judul hanya memudar, tanpa zoom dan objek melayang.
+    const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    const lite = Boolean(device.connection?.saveData) || (device.hardwareConcurrency <= 4 && (device.deviceMemory ?? 4) <= 4);
+    if (lite) section.dataset.lite = "";
     const scenes = [...section.querySelectorAll<HTMLElement>("[data-scene]")].map((el) => ({
       el,
+      fit: 1,
       live: el.style.visibility === "visible",
       text: el.querySelector<HTMLElement>("[data-text]")!,
+      lines: [...el.querySelectorAll<HTMLElement>("[data-text] > * > span")],
       hl: el.querySelector<HTMLElement>("[data-hl]"),
       objs: [...el.querySelectorAll<HTMLElement>("[data-o]")].map((node) => ({
-        node, x: +node.dataset.x!, y: +node.dataset.y!, d: +node.dataset.d!, r: +node.dataset.r!, hm: node.dataset.hm !== undefined,
+        node, x: +node.dataset.x!, y: +node.dataset.y!, d: +node.dataset.d!, r: +node.dataset.r!,
+        hidden: node.dataset.hm !== undefined || node.dataset.extra !== undefined, // disembunyikan CSS di HP
       })),
     }));
     const overlays = [...section.querySelectorAll<HTMLElement>("[data-overlay]")];
     const bgs = [...section.querySelectorAll<HTMLElement>("[data-bg]")];
-    const cue = section.querySelector<HTMLElement>("[data-cue]");
+    const skip = section.querySelector<HTMLElement>("[data-skip]");
     const small = window.matchMedia("(max-width: 48rem)");
     const fine = window.matchMedia("(pointer: fine)");
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let frame = 0;
+
+    // Ukuran teks hanya dibaca saat layar atau font berubah, bukan di setiap frame scroll.
+    const measure = () => {
+      const H = window.innerHeight;
+      const W = window.innerWidth;
+      const tall = H < 500 ? 0.62 : 0.7; // layar pendek (HP lanskap) menyisakan ruang untuk header
+      for (const scene of scenes) {
+        // teks tidak boleh lebih lebar/tinggi dari layar, supaya tidak pernah terpotong
+        scene.fit = Math.min((W * 0.94) / Math.max(1, ...scene.lines.map((line) => line.offsetWidth)), (H * tall) / Math.max(1, scene.text.offsetHeight));
+      }
+    };
 
     const update = () => {
       frame = 0;
@@ -164,25 +184,27 @@ export function HomeScenes({ aerial = [], closeUps = [] }: { aerial?: readonly P
         const u = local(k);
         const live = u > -0.14 && u < 1.04;
         if (live !== scene.live) { scene.el.style.visibility = live ? "visible" : "hidden"; scene.live = live; }
+        scene.el.toggleAttribute("data-live", live);
         if (!live) return;
 
-        const scale = grow(u);
+        const scale = lite ? 1 : grow(u);
         const enter = k === 0 ? 1 : clamp((u + 0.12) / 0.1);
-        const exit = (1 - 0.45 * smooth(0.55, 0.8, u)) * (1 - smooth(0.85, 1, u));
-        scene.text.style.transform = `scale(${scale.toFixed(4)})`;
+        const fade = 1 - smooth(0.82, 0.96, u);
+        const exit = (1 - 0.45 * smooth(0.72, 0.86, u)) * fade;
+        scene.text.style.transform = `scale(${Math.min(scale, scene.fit).toFixed(4)})`;
         scene.text.style.opacity = (enter * exit).toFixed(3);
 
         if (scene.hl) {
-          const state = u < 0.22 ? "pill" : u < 0.32 ? "block" : "word";
+          const state = u < 0.12 ? "pill" : u < 0.17 ? "block" : "word";
           if (scene.hl.dataset.hl !== state) scene.hl.dataset.hl = state;
         }
-        for (const o of scene.objs) {
-          if (small.matches && o.hm) { o.node.style.opacity = "0"; continue; }
+        for (const o of lite ? [] : scene.objs) {
+          if (small.matches && o.hidden) continue;
           const z = Math.pow(scale, o.d);
           const px = ((o.x * W) / 100) * xm * z + pointer.x * 18 * o.d;
           const py = ((o.y * H) / 100) * z + pointer.y * 12 * o.d;
           o.node.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0) translate(-50%,-50%) rotate(${o.r}deg) scale(${z.toFixed(3)})`;
-          o.node.style.opacity = (enter * (1 - smooth(6, 10, z))).toFixed(3);
+          o.node.style.opacity = (enter * fade).toFixed(3);
         }
       });
 
@@ -199,7 +221,7 @@ export function HomeScenes({ aerial = [], closeUps = [] }: { aerial?: readonly P
       const u3 = local(3);
       const tone = u3 > 0.06 && u3 < 0.8 ? "light" : "dark";
       if (stage.dataset.tone !== tone) stage.dataset.tone = tone;
-      if (cue) cue.style.opacity = (1 - smooth(0, 0.16, P)).toFixed(3);
+      if (skip) skip.style.visibility = P < N - T0 - 0.3 ? "visible" : "hidden";
 
       if (Math.abs(pointer.tx - pointer.x) > 0.002 || Math.abs(pointer.ty - pointer.y) > 0.002) schedule();
     };
@@ -211,13 +233,15 @@ export function HomeScenes({ aerial = [], closeUps = [] }: { aerial?: readonly P
       schedule();
     };
 
+    const resize = () => { measure(); schedule(); };
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", resize);
     window.addEventListener("pointermove", move, { passive: true });
-    schedule();
+    resize();
+    document.fonts?.ready.then(resize);
     return () => {
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", move);
       cancelAnimationFrame(frame);
     };
@@ -231,7 +255,7 @@ export function HomeScenes({ aerial = [], closeUps = [] }: { aerial?: readonly P
       style={{ ...vars({ "--k": k }), visibility: k === 0 ? "visible" : "hidden" }}
     >
       <div className={styles.objs} aria-hidden="true">{objects[k].map((o, i) => <Floater key={i} o={o} i={i + k * 3} photos={scenePhotos} />)}</div>
-      <div className={styles.textWrap} data-text style={k === 0 ? undefined : { transform: "scale(.3)", opacity: 0 }}>{children}</div>
+      <div className={styles.textWrap} data-text style={k === 0 ? undefined : { transform: "scale(.55)", opacity: 0 }}>{children}</div>
       {extra}
     </div>
   );
@@ -277,6 +301,8 @@ export function HomeScenes({ aerial = [], closeUps = [] }: { aerial?: readonly P
             <span className={styles.line}><Highlight pill="Lihat kegiatan" href="/events" word="KEGIATAN" /></span>
           </h2>
         ), <Link href="/events" prefetch={false} className={`${btn.btn3d} ${btn.btn3dRed} ${styles.sceneCta}`}>Lihat kegiatan</Link>)}
+
+        <a className={styles.skip} data-skip href="#kabar">Lewati animasi</a>
 
         {[1, 2, 3].map((k) => <div key={k} className={styles.overlay} data-overlay={k} style={vars({ "--k": k })} aria-hidden="true" />)}
       </div>

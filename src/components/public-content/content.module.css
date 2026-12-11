@@ -67,3 +67,4 @@
   .grid { grid-template-columns: minmax(0, 1fr); }
   .masthead { padding-bottom: clamp(9rem, 38vw, 12rem); }
 }
+@media (max-width: 48rem) { .cover { animation: none; } }

@@ -1,10 +1,12 @@
 import { ContentPage, ListFeedback } from "@/components/public-content/ui";
+import { BuildingSelect } from "@/components/site/building-select";
 import { CategoryTabs } from "@/components/site/category-tabs";
 import { InfoGrid } from "@/components/site/info-grid";
 import styles from "@/components/site/site.module.css";
 import { toInfoItems } from "@/features/public-content/phase6-contracts";
 import { loadPhotoTour, pages } from "@/features/public-content/source.server";
 import { ResidentCard } from "@/features/senior-residents/resident-card";
+import { buildingsWithProfiles, sortByRole } from "@/features/senior-residents/roles";
 import { seniorResidents } from "@/features/senior-residents/source.server";
 import { pickPhoto } from "@/features/site-content/photo-helpers";
 import { safeLoad } from "@/features/site-content/safe-load";
@@ -34,8 +36,17 @@ export default async function SeniorResidentPage({
 
   const buildings = buildingsResult.items;
   const selected = buildings.find((building) => building.slug === requestedSlug);
-  const residentsResult = await safeLoad(() => seniorResidents.list(selected?.slug));
-  const residents = residentsResult.items;
+  const residentsResult = await safeLoad(() => seniorResidents.list());
+  const residents = sortByRole(residentsResult.items);
+  const offered = residentsResult.failed ? buildings : buildingsWithProfiles(buildings, residents, selected?.slug);
+  const tabs = [
+    { href: "/senior-resident#profil", label: "Semua gedung", active: !selected },
+    ...offered.map((building) => ({
+      href: `/senior-resident?gedung=${encodeURIComponent(building.slug)}#profil`,
+      label: building.name,
+      active: building.slug === selected?.slug,
+    })),
+  ];
   const srRolesSection = pageResult.items.find((s) => s.key === "sr-roles");
 
   const groups = (selected ? [selected] : buildings)
@@ -62,18 +73,13 @@ export default async function SeniorResidentPage({
         <div className={styles.sectionHead}>
           <h2 id="profil-judul">Profil per gedung</h2>
         </div>
-        {buildings.length > 0 && (
-          <CategoryTabs
-            label="Pilih gedung"
-            items={[
-              { href: "/senior-resident#profil", label: "Semua gedung", active: !selected },
-              ...buildings.map((building) => ({
-                href: `/senior-resident?gedung=${encodeURIComponent(building.slug)}#profil`,
-                label: building.name,
-                active: building.slug === selected?.slug,
-              })),
-            ]}
-          />
+        {offered.length > 0 && (
+          <>
+            <BuildingSelect items={tabs} />
+            <div className={styles.buildingTabs}>
+              <CategoryTabs label="Pilih gedung" items={tabs} />
+            </div>
+          </>
         )}
 
         {groups.length ? (

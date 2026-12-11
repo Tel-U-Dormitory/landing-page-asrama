@@ -45,7 +45,7 @@ export function ContentPage({ title, children, shareable = false, cover, coverPh
             </figure>
           )}
         </header>
-        <div className={styles.pageContent}>{children}</div>
+        <div className={styles.pageContent} data-tone="light">{children}</div>
       </div>
       {afterContent}
     </main>

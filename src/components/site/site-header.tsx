@@ -12,12 +12,21 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
   // Warna header (putih / gelap) mengikuti latar section yang sedang berada di bawahnya.
   useEffect(() => {
     let frame = 0;
+    let lastY = window.scrollY;
+    headerRef.current?.removeAttribute("data-hidden");
     const probe = () => {
       frame = 0;
+      // Sembunyi saat scroll turun supaya tidak menimpa teks; muncul lagi saat scroll naik.
+      const y = window.scrollY;
+      if (Math.abs(y - lastY) > 6) {
+        headerRef.current?.toggleAttribute("data-hidden", y > lastY && y > 160);
+        lastY = y;
+      }
       const stack = document.elementsFromPoint(window.innerWidth / 2, 36);
       let tone = "dark";
       for (const element of stack) {
@@ -55,7 +64,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className={`${styles.header} ${open ? styles.headerOpen : ""}`}>
+      <header ref={headerRef} className={`${styles.header} ${open ? styles.headerOpen : ""}`}>
         <Link href="/" prefetch={false} className={styles.logoBadge} aria-label="Telkom University Dormitory, ke beranda" onClick={() => setOpen(false)}>
           <Image unoptimized priority src={logo} alt="" className={styles.logo} />
         </Link>
