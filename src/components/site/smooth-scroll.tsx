@@ -11,7 +11,9 @@ export function SmoothScroll() {
     let lenis: Lenis | undefined;
     const sync = () => {
       lenis?.destroy();
-      lenis = enabled.matches ? new Lenis({ lerp: 0.1, anchors: true, autoRaf: true }) : undefined;
+      lenis = enabled.matches
+        ? new Lenis({ lerp: 0.065, wheelMultiplier: 0.72, anchors: true, autoRaf: true })
+        : undefined;
     };
     sync();
     enabled.addEventListener("change", sync);
