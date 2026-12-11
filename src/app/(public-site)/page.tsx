@@ -9,10 +9,10 @@ import { HomeScenes } from "@/components/site/scenes";
 import styles from "@/components/site/site.module.css";
 import { EventCard } from "@/features/events/event-card";
 import { NewsCard } from "@/features/news/news-card";
-import { announcements, events, news } from "@/features/public-content/source.server";
-import { dormLife, srOrganization } from "@/features/site-content/content";
+import { toInfoItems } from "@/features/public-content/phase6-contracts";
+import { announcements, events, loadPhotoTour, news, pages } from "@/features/public-content/source.server";
+import { pickPhoto } from "@/features/site-content/photo-helpers";
 import { safeLoad } from "@/features/site-content/safe-load";
-import { aerial, closeUps } from "@/features/site-content/story";
 
 export const dynamic = "force-dynamic";
 
@@ -23,26 +23,39 @@ function emptyMessage(failed: boolean, empty: string) {
 }
 
 export default async function HomePage() {
-  const [eventList, newsList, announcementList] = await Promise.all([
-    safeLoad(() => events.list()),
-    safeLoad(() => news.list()),
-    safeLoad(() => announcements.list()),
+  const [eventList, newsList, announcementList, asramaPageResult, tour] = await Promise.all([
+    safeLoad(() => events.list({ pageSize: 3 })),
+    safeLoad(async () => (await news.list({ pageSize: 4 })).items),
+    safeLoad(async () => (await announcements.list({ pageSize: 3 })).items),
+    safeLoad(async () => {
+      const page = await pages.get("asrama");
+      return page && page.slug === "asrama" ? page.sections : [];
+    }),
+    loadPhotoTour(),
   ]);
 
   const featured = newsList.items.find((article) => article.thumbnail) ?? newsList.items[0];
   const otherNews = newsList.items.filter((article) => article !== featured).slice(0, 3);
+  const dormLifeSection = asramaPageResult.items.find((s) => s.key === "dorm-life");
+  const srOrgSection = asramaPageResult.items.find((s) => s.key === "sr-organization");
+  const newsFloatAerial = pickPhoto(tour.aerial, 2);
+  const newsFloatCloseUp = pickPhoto(tour.closeUps, 0);
 
   return (
     <main id="konten">
-      <HomeScenes />
+      <HomeScenes aerial={tour.aerial} closeUps={tour.closeUps} />
 
       <section className={styles.newsHero} data-tone="dark" aria-labelledby="kabar-judul">
-        <span className={styles.floatCard} aria-hidden="true" style={vars({ "--w": "clamp(6.5rem, 17vw, 16rem)", "--ar": 1.35, "--r": "-8deg", left: "4%", top: "16%" })}>
-          <Image src={aerial[2].src} alt="" fill sizes="(max-width: 48rem) 30vw, 17vw" style={{ objectPosition: aerial[2].focus }} />
-        </span>
-        <span className={styles.floatCard} aria-hidden="true" style={vars({ "--w": "clamp(5.5rem, 13vw, 12rem)", "--ar": 0.85, "--r": "7deg", "--t": "8s", right: "5%", top: "20%" })}>
-          <Image src={closeUps[0].src} alt="" fill sizes="(max-width: 48rem) 26vw, 13vw" style={{ objectPosition: closeUps[0].focus }} />
-        </span>
+        {newsFloatAerial && (
+          <span className={styles.floatCard} aria-hidden="true" style={vars({ "--w": "clamp(6.5rem, 17vw, 16rem)", "--ar": 1.35, "--r": "-8deg", left: "4%", top: "16%" })}>
+            <Image unoptimized src={newsFloatAerial.src} alt="" fill sizes="(max-width: 48rem) 30vw, 17vw" style={{ objectPosition: newsFloatAerial.focus }} />
+          </span>
+        )}
+        {newsFloatCloseUp && (
+          <span className={styles.floatCard} aria-hidden="true" style={vars({ "--w": "clamp(5.5rem, 13vw, 12rem)", "--ar": 0.85, "--r": "7deg", "--t": "8s", right: "5%", top: "20%" })}>
+            <Image unoptimized src={newsFloatCloseUp.src} alt="" fill sizes="(max-width: 48rem) 26vw, 13vw" style={{ objectPosition: newsFloatCloseUp.focus }} />
+          </span>
+        )}
         <h2 id="kabar-judul">Kabar asrama</h2>
         <p>Kegiatan, berita, dan pengumuman terbaru dari Telkom University Dormitory.</p>
       </section>
@@ -83,7 +96,7 @@ export default async function HomePage() {
           {announcementList.items.length ? (
             <ul className={contentStyles.list}>
               {announcementList.items.slice(0, 3).map((item) => (
-                <li key={`${item.publishedAt}-${item.title}`} className={contentStyles.card}>
+                <li key={item.slug} className={contentStyles.card}>
                   <ContentDate value={item.publishedAt} />
                   <h3>{item.title}</h3>
                   <p>{item.summary}</p>
@@ -94,8 +107,12 @@ export default async function HomePage() {
         </HomeSection>
 
         <HomeSection id="asrama" title="Kehidupan asrama" href="/asrama" linkLabel="Jelajahi asrama">
-          <p className={styles.intro}>{dormLife.intro}</p>
-          <InfoGrid items={dormLife.items} />
+          {dormLifeSection ? (
+            <>
+              {dormLifeSection.intro && <p className={styles.intro}>{dormLifeSection.intro}</p>}
+              <InfoGrid items={toInfoItems(dormLifeSection)} />
+            </>
+          ) : <SectionFeedback message={emptyMessage(asramaPageResult.failed, "Informasi kehidupan asrama belum diterbitkan.")} />}
         </HomeSection>
       </div>
 
@@ -104,8 +121,12 @@ export default async function HomePage() {
           <div className={styles.sectionHead}>
             <h2 id="organisasi-judul">Organisasi Senior Resident</h2>
           </div>
-          <p className={styles.intro}>{srOrganization.intro}</p>
-          <InfoGrid items={srOrganization.items} />
+          {srOrgSection ? (
+            <>
+              {srOrgSection.intro && <p className={styles.intro}>{srOrgSection.intro}</p>}
+              <InfoGrid items={toInfoItems(srOrgSection)} />
+            </>
+          ) : <SectionFeedback message={emptyMessage(asramaPageResult.failed, "Informasi organisasi Senior Resident belum diterbitkan.")} />}
         </div>
       </section>
     </main>

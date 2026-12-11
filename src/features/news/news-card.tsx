@@ -1,9 +1,9 @@
 import { DetailLink } from "@/components/public-content/detail-link";
 import { ContentDate, ContentImage, ImageSlot } from "@/components/public-content/ui";
 import styles from "@/components/public-content/content.module.css";
-import type { PublicNews } from "./model";
+import type { PublicNewsSummary } from "./model";
 
-export function NewsCard({ article }: { article: PublicNews }) {
+export function NewsCard({ article }: { article: PublicNewsSummary }) {
   return (
     <article className={styles.card}>
       {article.thumbnail ? <ContentImage image={article.thumbnail} /> : <ImageSlot />}

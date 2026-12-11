@@ -14,7 +14,3 @@ export function slugRepository<T extends { slug: string }>(list: () => Promise<r
     },
   };
 }
-
-export function fixturesEnabled(environment: string, flag?: string) {
-  return environment === "development" && flag === "1";
-}
