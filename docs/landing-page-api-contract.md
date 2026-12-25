@@ -216,3 +216,64 @@ CMS_API_BASE_URL adalah server-only, berasal dari .env landing dan menyertakan
 atau alamat development bawaan. Credential DB/auth/R2 hanya berada pada .env backend
 melalui loader existing. Tidak ada profil database, launcher override atau Compose
 alternatif. Build tidak membutuhkan CMS aktif; koneksi terjadi saat request runtime.
+
+## 9. DRAF: pengaduan isu sosial
+
+> **DRAF, belum disetujui dan belum diimplementasikan.** Diusulkan 26 Desember 2026
+> oleh sisi landing. Form di `/pengaduan` (`src/components/site/report-form.tsx`) masih
+> nonaktif dan tidak mengirim data apa pun. Path, field, dan batas di bawah dapat
+> berubah setelah dibahas dengan pemilik backend.
+
+### Endpoint
+
+`POST /api/v1/public/reports`, `multipart/form-data`. Terpisah dari
+`/api/v1/public/cms` karena CMS publik hanya menerima baca. Browser mengirim ke
+server landing, lalu server landing meneruskan ke backend.
+
+| Field | Tipe | Wajib | Aturan usulan |
+| --- | --- | --- | --- |
+| `name` | string | ya | 1–120 karakter |
+| `studentId` | string | ya | NIM, hanya angka, 8–15 digit |
+| `buildingSlug` | string | ya | slug gedung aktif, misalnya `gedung-a` |
+| `category` | enum | ya | `BULLYING`, `VIOLENCE`, `SEXUAL_HARASSMENT`, `DISCRIMINATION` |
+| `description` | string | ya | 20–5000 karakter |
+| `evidence` | file, berulang | tidak | maks. 5 file; JPEG/PNG/WebP 10 MB, MP4/WebM 50 MB |
+
+| Label form | `category` |
+| --- | --- |
+| Perundungan (bullying) | `BULLYING` |
+| Kekerasan | `VIOLENCE` |
+| Pelecehan seksual | `SEXUAL_HARASSMENT` |
+| Diskriminasi | `DISCRIMINATION` |
+
+### Respons
+
+Berhasil: `201` dengan `{"referenceCode":"PGD-7K2M9Q"}`. Kode acak, tidak berurutan,
+dan respons tidak mengulang isi laporan.
+
+| Kasus | Respons |
+| --- | --- |
+| Field tidak valid | 400 `{"code":"INVALID_REPORT","fields":["studentId"]}` |
+| File terlalu besar | 413 `{"code":"EVIDENCE_TOO_LARGE"}` |
+| Jenis file ditolak | 415 `{"code":"EVIDENCE_TYPE_UNSUPPORTED"}` |
+| Terlalu sering mengirim | 429 `{"code":"RATE_LIMITED"}` dengan `Retry-After` |
+| Penyimpanan gagal | 503 `{"code":"REPORTS_UNAVAILABLE"}` |
+
+### Syarat keamanan
+
+- Laporan berisi data pribadi dan sensitif: tidak ada endpoint baca publik,
+  `Cache-Control: no-store`, dan isi laporan tidak masuk log.
+- Bukti disimpan privat, jenis file diperiksa dari isinya, metadata lokasi dihapus,
+  dan hanya dibuka petugas berwenang lewat tautan berbatas waktu.
+- Pembatasan laju dan perlindungan spam aktif sebelum form dibuka.
+
+### Perlu diputuskan
+
+1. Siapa yang boleh membaca laporan, dan apa yang terjadi jika terlapor adalah petugas itu sendiri?
+2. Apakah NIM diverifikasi? Tanpa verifikasi, orang lain bisa melapor atas nama seseorang.
+3. Apakah laporan anonim diperbolehkan? Form saat ini meminta nama dan NIM.
+4. Berapa lama laporan dan bukti disimpan, dan siapa yang menghapusnya?
+5. Kontak darurat apa yang ditampilkan untuk kasus yang butuh bantuan segera?
+
+Saat form diaktifkan, daftar gedung sebaiknya dibaca dari `GET /api/v1/public/cms/buildings`;
+form nonaktif memakai data statis `src/features/site-content/buildings.ts`.
