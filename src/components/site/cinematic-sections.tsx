@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
+import { photoFit } from "@/features/site-content/photo-helpers";
 import type { Photo } from "@/features/site-content/story";
 import styles from "./cinematic.module.css";
 import { PinStage } from "./pin-stage";
@@ -21,12 +22,16 @@ export function AerialStory({ aerial = [] }: { aerial?: readonly Photo[] }) {
       <PinStage steps={total} />
       <div className={`${styles.stage} ${styles.storyStage}`}>
         {aerial.map((item, index) => (
-          <div key={`${item.src}-${index}`} className={`${styles.seg} ${styles.slide}`} style={vars({ "--i": index, "--dir": index % 2 ? -1 : 1 })}>
+          <div key={`${item.src}-${index}`} className={`${styles.seg} ${styles.slide}`} data-p={index} style={vars({ "--i": index, "--dir": index % 2 ? -1 : 1 })}>
             <div className={styles.slideVisual} data-parallax>
-              <div className={styles.slideImg}>
+              <div className={styles.slideImg} data-fit={photoFit(item)}>
                 <Image unoptimized className={styles.photo} src={item.src} alt={item.alt} fill sizes="100vw" style={{ objectPosition: item.focus }} />
+                <div className={styles.scrim} />
+                {photoFit(item) && (
+                  <Image unoptimized className={styles.whole} src={item.src} alt="" aria-hidden="true" width={item.width} height={item.height}
+                    style={vars({ "--pw": `${item.width}px`, "--ar": item.width! / item.height! })} />
+                )}
               </div>
-              <div className={styles.scrim} />
             </div>
             <div className={styles.caption}>
               <span className={styles.kicker}>{pad(index + 1)}</span>
@@ -35,8 +40,8 @@ export function AerialStory({ aerial = [] }: { aerial?: readonly Photo[] }) {
             </div>
           </div>
         ))}
-        <div className={styles.storyProgress} aria-hidden="true"><span /></div>
-        <p className={styles.counter} aria-hidden="true" />
+        <div className={styles.storyProgress} aria-hidden="true"><span data-p /></div>
+        <p className={styles.counter} data-idx aria-hidden="true" />
       </div>
     </section>
   );
@@ -50,7 +55,7 @@ export function CloseUps({ closeUps = [] }: { closeUps?: readonly Photo[] }) {
     <section className={`${styles.pin} ${styles.close}`} data-tone="light" aria-labelledby="dekat-judul">
       <PinStage />
       <div className={`${styles.stage} ${styles.closeStage}`}>
-        <div className={styles.track} data-track>
+        <div className={styles.track} data-track data-p>
           <div className={styles.closeIntro}>
             <span className={styles.kickerDark}>Dari dekat</span>
             <h2 id="dekat-judul">Jalan-jalan di sekitar asrama</h2>
@@ -58,7 +63,7 @@ export function CloseUps({ closeUps = [] }: { closeUps?: readonly Photo[] }) {
           </div>
           {closeUps.map((item, index) => (
             <figure key={`${item.src}-${index}`} className={styles.card} data-parallax style={vars({ "--f": depth[index % depth.length] })}>
-              <Image unoptimized className={styles.cardImg} src={item.src} alt={item.alt} fill sizes="(max-width: 48rem) 70vw, 25rem" style={{ objectPosition: item.focus }} />
+              <Image unoptimized data-p className={styles.cardImg} src={item.src} alt={item.alt} fill sizes="(max-width: 48rem) 70vw, 25rem" style={{ objectPosition: item.focus }} />
               <figcaption>
                 <span>{pad(index + 1)}</span>
                 {item.title}

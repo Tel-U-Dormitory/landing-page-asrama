@@ -12,7 +12,7 @@ export function SmoothScroll() {
     const sync = () => {
       lenis?.destroy();
       lenis = enabled.matches
-        ? new Lenis({ lerp: 0.065, wheelMultiplier: 0.72, anchors: true, autoRaf: true })
+        ? new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, anchors: true, autoRaf: true })
         : undefined;
     };
     sync();

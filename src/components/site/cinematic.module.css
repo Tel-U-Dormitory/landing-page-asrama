@@ -10,6 +10,15 @@
 .slide { position: absolute; inset: 0; }
 .slideVisual { position: absolute; inset: 0; opacity: calc(var(--in) * var(--in) * (3 - 2 * var(--in))); }
 .slideImg { position: absolute; inset: 0; scale: calc(1.06 + var(--in) * .09 + var(--out) * .035); translate: calc(var(--dir) * (1 - var(--in) - var(--out)) * 2.6%) calc((1 - var(--in) - var(--out)) * 2%); }
+/* Foto potret (di layar lebar) dan foto kecil tampil utuh di atas salinan buramnya. */
+.slideImg { container: slide / size; }
+.whole { display: none; position: absolute; left: 50%; top: 42%; width: min(82cqw, calc(var(--pw) * 2), calc(52cqh * var(--ar))); height: auto; aspect-ratio: var(--ar); translate: -50% -50%; border-radius: 1rem; box-shadow: 0 1.4rem 3rem rgb(0 0 0 / .45); }
+.slideImg[data-fit="small"] .photo { filter: blur(24px) brightness(.7); scale: 1.1; }
+.slideImg[data-fit="small"] .whole { display: block; }
+@container slide (aspect-ratio > 1) {
+  .slideImg[data-fit] .photo { filter: blur(24px) brightness(.7); scale: 1.1; }
+  .slideImg[data-fit] .whole { display: block; left: 67%; top: 49%; width: min(46cqw, calc(var(--pw) * 2), calc(72cqh * var(--ar))); }
+}
 .storyProgress { position: absolute; z-index: 21; background: rgb(255 255 255 / .28); height: 2px; bottom: 0; inset-inline: 0; }
 .storyProgress span { display: block; height: 100%; background: #ffada2; transform: scaleX(var(--p)); transform-origin: left; }
 
@@ -52,6 +61,7 @@
 @media (max-width: 47.99rem) {
   /* blur latar mahal di HP; latar semi-transparan sudah cukup */
   .kicker, .card figcaption { backdrop-filter: none; }
+  .photo, .cardImg { filter: none; }
 }
 @keyframes explorer-in { from { opacity: .3; clip-path: inset(0 0 12% 0); translate: 0 .4rem; } }
 @media (max-width: 44rem) {

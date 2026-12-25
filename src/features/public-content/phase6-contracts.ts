@@ -148,5 +148,6 @@ export function toInfoItems(section: PageSectionDto<string>): InfoItem[] {
 export function toPhotos(items: readonly PhotoTourItemDto[]): Photo[] {
   return [...items].sort((a, b) => a.sortOrder - b.sortOrder).map((item) => ({
     src: item.image.url, alt: item.image.alt, focus: item.focus, title: item.title, text: item.narrative,
+    width: item.image.width, height: item.image.height,
   }));
 }

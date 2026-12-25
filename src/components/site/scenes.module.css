@@ -53,7 +53,7 @@
 /* Objek melayang */
 .objs { position: absolute; inset: 0; pointer-events: none; }
 .o { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * 1vw * var(--sm)); pointer-events: none; }
-.scene[data-live] .o { will-change: transform, opacity; }
+.scene[data-live] :is(.o, .textWrap) { will-change: transform, opacity; }
 .oIn { position: relative; display: block; width: 100%; aspect-ratio: var(--ar, 1); animation: bob var(--bt, 6s) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.83s); }
 .photo .oIn { overflow: hidden; border-radius: 14% / 18%; background: #c4485a; box-shadow: 0 1.2rem 2.6rem rgb(30 0 6 / .38); }
 .photo .oIn img { object-fit: cover; }
@@ -74,11 +74,13 @@
 
 .skip { position: absolute; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 50; display: inline-flex; align-items: center; min-height: 2.75rem; padding: .4rem 1rem; border-radius: 999px; background: var(--cream); color: var(--red); box-shadow: 0 .15rem .6rem rgb(30 0 6 / .3); font-size: .85rem; font-weight: 800; text-decoration: none; }
 
-/* HP: separuh objek saja dan tanpa animasi tak berujung, supaya scroll ringan. */
+/* HP: separuh objek saja dan tanpa koin/dadu berputar, supaya scroll ringan. */
 @media (max-width: 48rem) {
   .skip { left: 50%; right: auto; translate: -50% 0; white-space: nowrap; }
   .o[data-hm], .o[data-extra] { display: none; }
   .oIn, .coin .face, .die .face { animation: none; }
+  /* Goyangan ringan (transform saja) hanya untuk foto di adegan yang sedang terlihat. */
+  .scene[data-live] :is(.photo, .polaroid) .oIn { animation: bob var(--bt, 6s) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.83s); }
 }
 .scenes[data-lite] .objs { display: none; }
 .scenes[data-lite] .hlLetter { transition: opacity .15s; transform: none; }

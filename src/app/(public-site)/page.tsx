@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import contentStyles from "@/components/public-content/content.module.css";
-import { ContentDate, ContentImage, ImageSlot } from "@/components/public-content/ui";
+import { CardGrid, ContentDate, ContentImage, ImageSlot } from "@/components/public-content/ui";
 import { DetailLink } from "@/components/public-content/detail-link";
 import { HomeSection, SectionFeedback } from "@/components/site/home-section";
 import { InfoGrid } from "@/components/site/info-grid";
@@ -52,7 +52,7 @@ export default async function HomePage() {
 
       <section id="kabar" className={styles.newsHero} data-tone="dark" aria-labelledby="kabar-judul">
         {newsFloatAerial && (
-          <span className={styles.floatCard} aria-hidden="true" style={vars({ "--w": "clamp(6.5rem, 17vw, 16rem)", "--ar": 1.35, "--r": "-8deg", left: "4%", top: "16%" })}>
+          <span className={styles.floatCard} aria-hidden="true" style={vars({ "--w": "clamp(6.5rem, 14vw, 16rem)", "--ar": 1.35, "--r": "-8deg", left: "3.5%", top: "16%" })}>
             <Image unoptimized src={newsFloatAerial.src} alt="" fill sizes="(max-width: 48rem) 30vw, 17vw" style={{ objectPosition: newsFloatAerial.focus }} />
           </span>
         )}
@@ -72,33 +72,30 @@ export default async function HomePage() {
           </div>
         )}
 
-        {showEvents && <HomeSection id="kegiatan" title="Kegiatan terbaru" href="/events">
-          {eventList.items.length ? (
-            <ul className={contentStyles.grid}>
-              {eventList.items.slice(0, 3).map((event) => <li key={event.slug}><EventCard event={event} /></li>)}
-            </ul>
-          ) : <SectionFeedback message={failedMessage} />}
-        </HomeSection>}
-
         {featured && (
           <HomeSection id="unggulan" title="Konten unggulan">
             <article className={styles.featured}>
-              {featured.thumbnail ? <ContentImage image={featured.thumbnail} /> : <ImageSlot />}
-              <div>
+              {featured.thumbnail ? <ContentImage image={featured.thumbnail} sizes="(max-width: 48rem) 91vw, 46rem" /> : <ImageSlot />}
+              <div className={styles.featuredText}>
                 <ContentDate value={featured.publishedAt} />
                 <h3><DetailLink href={`/berita/${encodeURIComponent(featured.slug)}`} title={featured.title} /></h3>
                 {featured.summary && <p>{featured.summary}</p>}
+                <span className={styles.featuredMore} aria-hidden="true">Baca selengkapnya</span>
               </div>
             </article>
           </HomeSection>
         )}
 
+        {showEvents && <HomeSection id="kegiatan" title="Kegiatan terbaru" href="/events">
+          {eventList.items.length ? (
+            <CardGrid items={eventList.items.slice(0, 3)}>{(event, { lead }) => <EventCard event={event} lead={lead} />}</CardGrid>
+          ) : <SectionFeedback message={failedMessage} />}
+        </HomeSection>}
+
         {showNews && (
           <HomeSection id="berita" title="Berita dan dokumentasi" href="/berita">
             {otherNews.length ? (
-              <ul className={contentStyles.grid}>
-                {otherNews.map((article) => <li key={article.slug}><NewsCard article={article} /></li>)}
-              </ul>
+              <CardGrid items={otherNews}>{(article, { lead }) => <NewsCard article={article} lead={lead} />}</CardGrid>
             ) : <SectionFeedback message={failedMessage} />}
           </HomeSection>
         )}

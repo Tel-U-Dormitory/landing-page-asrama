@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import type { ActivityMediaItemDto } from "@/features/public-content/phase6-contracts";
 import styles from "./content.module.css";
+import { PhotoGallery } from "./ui";
 
 const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 
@@ -125,21 +125,15 @@ function UploadedRangeVideo({
 export function ActivityMediaGallery({ media }: { media?: readonly ActivityMediaItemDto[] }) {
   if (!media?.length) return null;
   return (
-    <div style={{ display: "grid", gap: "1.5rem", marginTop: "1.5rem" }}>
-      {media.map((item) => {
+    <div className={styles.activityMedia}>
+      {media.map((item, index) => {
         if (item.kind === "IMAGE") {
-          return (
-            <figure key={`img-${item.sortOrder}-${item.image.url}`} className={styles.media} data-parallax>
-              <Image
-                unoptimized
-                src={item.image.url}
-                alt={item.image.alt}
-                width={item.image.width}
-                height={item.image.height}
-              />
-              {item.caption && <figcaption style={{ marginTop: "0.5rem", fontSize: "0.875rem" }}>{item.caption}</figcaption>}
-            </figure>
-          );
+          // Foto yang berurutan digabung menjadi satu galeri; urutan terhadap video tetap sama.
+          if (media[index - 1]?.kind === "IMAGE") return null;
+          const end = media.findIndex((next, position) => position > index && next.kind !== "IMAGE");
+          const photos = media.slice(index, end === -1 ? undefined : end)
+            .flatMap((photo) => photo.kind === "IMAGE" ? [{ ...photo.image, caption: photo.caption }] : []);
+          return <PhotoGallery key={`img-${item.sortOrder}-${item.image.url}`} images={photos} />;
         }
         if (item.kind === "YOUTUBE_VIDEO") {
           return (

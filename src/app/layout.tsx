@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/site/site-footer";
 import { PageTransition } from "@/components/site/page-transition";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
-import { PhotoParallax } from "@/components/site/photo-parallax";
 import { SiteHeader } from "@/components/site/site-header";
 import { loadPhotoTour } from "@/features/public-content/source.server";
 import { publicSiteUrl } from "@/features/site-content/site-url";
@@ -47,7 +46,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         <a className="skip-link" href="#konten">Lewati ke konten</a>
         <SmoothScroll />
-        <PhotoParallax />
         <SiteHeader />
         <PageTransition>{children}</PageTransition>
         <SiteFooter aerial={tour.aerial} closeUps={tour.closeUps} />

@@ -12,6 +12,16 @@ export function pickPhoto(group: readonly Photo[], index: number): Photo | undef
 }
 
 /**
+ * Foto yang tidak cocok memenuhi layar penuh:
+ * "small" terlalu kecil sehingga buram jika ditarik, "tall" potret/persegi sehingga terpotong di layar lebar.
+ */
+export function photoFit({ width, height }: Pick<Photo, "width" | "height">): "small" | "tall" | undefined {
+  if (!width || !height) return undefined;
+  if (Math.max(width, height) < 1000) return "small";
+  return width / height < 1.2 ? "tall" : undefined;
+}
+
+/**
  * Maps CMS aerial (slots 0..3) and closeUps (slots 4..7) for HomeScenes.
  * Safe at minimums (3/2), larger groups (4/4+), and empty/unpublished states (0/0).
  */

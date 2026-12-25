@@ -16,11 +16,11 @@ export function SiteHeader() {
 
   // Warna header (putih / gelap) mengikuti latar section yang sedang berada di bawahnya.
   useEffect(() => {
-    let frame = 0;
+    let timer = 0;
     let lastY = window.scrollY;
     headerRef.current?.removeAttribute("data-hidden");
     const probe = () => {
-      frame = 0;
+      timer = 0;
       // Sembunyi saat scroll turun supaya tidak menimpa teks; muncul lagi saat scroll naik.
       const y = window.scrollY;
       if (Math.abs(y - lastY) > 6) {
@@ -35,15 +35,15 @@ export function SiteHeader() {
       }
       if (document.documentElement.dataset.tone !== tone) document.documentElement.dataset.tone = tone;
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(probe); };
+    // Cukup beberapa kali per detik: mencari latar di bawah header mahal jika dilakukan di setiap frame.
+    const schedule = () => { if (!timer) timer = window.setTimeout(probe, 90); };
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
-    const timer = window.setTimeout(schedule, 60);
+    schedule();
     return () => {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       window.clearTimeout(timer);
-      cancelAnimationFrame(frame);
     };
   }, [pathname]);
 
