@@ -68,6 +68,9 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid
 .skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 80; padding: .6rem 1rem; background: var(--ink); color: #fff; border-radius: var(--radius-sm); }
 .skip-link:focus { top: 1rem; }
 
+/* Progres tur foto tidak diwariskan, jadi hanya elemen yang bergerak yang dihitung ulang. */
+@property --p { syntax: "<number>"; inherits: false; initial-value: 0; }
+
 /* Lenis (scroll halus) */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }

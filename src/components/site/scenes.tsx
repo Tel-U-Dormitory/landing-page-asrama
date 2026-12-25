@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { buildScenePhotos } from "@/features/site-content/photo-helpers";
 import type { Photo } from "@/features/site-content/story";
+import { approach, createFollower } from "./follow";
 import btn from "./site.module.css";
 import styles from "./scenes.module.css";
 
@@ -86,7 +87,8 @@ function Floater({ o, i, photos }: { o: Obj; i: number; photos: ReadonlyArray<Ph
       data-extra={i % 2 ? "" : undefined}
       data-x={o.x} data-y={o.y} data-d={o.d} data-r={o.r}
       data-hm={o.hm ? "" : undefined}
-      style={vars({ "--w": o.s, "--ar": o.ar ?? 1, "--i": i, "--bt": `${5 + (i % 4)}s` })}
+      // Posisi awal sebelum skrip berjalan, supaya objek tidak menumpuk di tengah judul.
+      style={{ ...vars({ "--w": o.s, "--ar": o.ar ?? 1, "--i": i, "--bt": `${5 + (i % 4)}s` }), transform: `translate(${o.x}vw, ${o.y}svh) translate(-50%, -50%) rotate(${o.r}deg)` }}
     >
       <span className={styles.oIn}>
         {o.k === "polaroid" && photo ? (
@@ -117,8 +119,9 @@ function Highlight({ pill, href, word }: { pill: string; href: string; word: str
 
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const smooth = (a: number, b: number, value: number) => { const t = clamp((value - a) / (b - a)); return t * t * (3 - 2 * t); };
-// skala kamera: kecil -> normal (ditahan supaya terbaca) -> zoom keluar saat teks memudar
-const grow = (u: number) => (0.55 + 0.45 * smooth(-0.05, 0.28, u) + 0.08 * smooth(0.28, 0.75, u)) * Math.pow(2.4, smooth(0.72, 1, u));
+// skala kamera: kecil -> normal (ditahan supaya terbaca), lalu melewati layar saat teks memudar
+const grow = (u: number) => 0.55 + 0.45 * smooth(-0.05, 0.28, u) + 0.08 * smooth(0.28, 0.75, u);
+const pass = (u: number) => Math.pow(2.4, smooth(0.72, 1, u));
 const T0 = 0.31; // adegan pertama sudah berukuran normal saat halaman dibuka
 const N = 4;
 
@@ -140,12 +143,13 @@ export function HomeScenes({ aerial = [], closeUps = [] }: { aerial?: readonly P
     const scenes = [...section.querySelectorAll<HTMLElement>("[data-scene]")].map((el) => ({
       el,
       fit: 1,
+      height: 0,
       live: el.style.visibility === "visible",
       text: el.querySelector<HTMLElement>("[data-text]")!,
       lines: [...el.querySelectorAll<HTMLElement>("[data-text] > * > span")],
       hl: el.querySelector<HTMLElement>("[data-hl]"),
       objs: [...el.querySelectorAll<HTMLElement>("[data-o]")].map((node) => ({
-        node, x: +node.dataset.x!, y: +node.dataset.y!, d: +node.dataset.d!, r: +node.dataset.r!,
+        node, x: +node.dataset.x!, y: +node.dataset.y!, d: +node.dataset.d!, r: +node.dataset.r!, half: 0,
         hidden: node.dataset.hm !== undefined || node.dataset.extra !== undefined, // disembunyikan CSS di HP
       })),
     }));
@@ -155,29 +159,35 @@ export function HomeScenes({ aerial = [], closeUps = [] }: { aerial?: readonly P
     const small = window.matchMedia("(max-width: 48rem)");
     const fine = window.matchMedia("(pointer: fine)");
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-    let frame = 0;
+    let W = 0;
+    let H = 0;
+    let top = 0;
+    let span = 0;
 
-    // Ukuran teks hanya dibaca saat layar atau font berubah, bukan di setiap frame scroll.
+    // Semua ukuran hanya dibaca saat layar atau font berubah, bukan di setiap frame scroll.
+    // Tinggi diambil dari panggung (svh), jadi tidak melompat saat bilah alamat HP muncul atau hilang.
     const measure = () => {
-      const H = window.innerHeight;
-      const W = window.innerWidth;
+      H = stage.clientHeight;
+      W = stage.clientWidth;
+      top = section.getBoundingClientRect().top + window.scrollY;
+      span = section.offsetHeight - H;
       const tall = H < 500 ? 0.62 : 0.7; // layar pendek (HP lanskap) menyisakan ruang untuk header
       for (const scene of scenes) {
+        scene.height = scene.text.offsetHeight;
+        for (const o of scene.objs) {
+          const tilt = (Math.abs(o.r) * Math.PI) / 180;
+          o.half = (o.node.offsetHeight * Math.cos(tilt) + o.node.offsetWidth * Math.sin(tilt)) / 2;
+        }
         // teks tidak boleh lebih lebar/tinggi dari layar, supaya tidak pernah terpotong
-        scene.fit = Math.min((W * 0.94) / Math.max(1, ...scene.lines.map((line) => line.offsetWidth)), (H * tall) / Math.max(1, scene.text.offsetHeight));
+        scene.fit = Math.min((W * 0.94) / Math.max(1, ...scene.lines.map((line) => line.offsetWidth)), (H * tall) / Math.max(1, scene.height));
       }
     };
 
-    const update = () => {
-      frame = 0;
-      const rect = section.getBoundingClientRect();
-      const H = window.innerHeight;
-      const W = window.innerWidth;
-      const span = rect.height - H;
-      const P = (span > 0 ? clamp(-rect.top / span) : 0) * (N - T0);
+    const read = () => (span > 0 ? clamp((window.scrollY - top) / span) : 0) * (N - T0);
+    const render = (P: number, dt: number) => {
       const xm = small.matches ? 0.8 : 1;
-      pointer.x += (pointer.tx - pointer.x) * 0.08;
-      pointer.y += (pointer.ty - pointer.y) * 0.08;
+      pointer.x = approach(pointer.x, pointer.tx, dt, 200, 0.002);
+      pointer.y = approach(pointer.y, pointer.ty, dt, 200, 0.002);
 
       const local = (k: number) => P - (k - T0);
       scenes.forEach((scene, k) => {
@@ -187,11 +197,14 @@ export function HomeScenes({ aerial = [], closeUps = [] }: { aerial?: readonly P
         scene.el.toggleAttribute("data-live", live);
         if (!live) return;
 
-        const scale = lite ? 1 : grow(u);
+        const zoom = lite ? 1 : pass(u);
+        const scale = lite ? 1 : grow(u) * zoom;
         const enter = k === 0 ? 1 : clamp((u + 0.12) / 0.1);
         const fade = 1 - smooth(0.82, 0.96, u);
         const exit = (1 - 0.45 * smooth(0.72, 0.86, u)) * fade;
-        scene.text.style.transform = `scale(${Math.min(scale, scene.fit).toFixed(4)})`;
+        // Judul dibatasi lebar layar selama dibaca, lalu ikut melewati kamera sambil memudar.
+        const textScale = Math.min(scale / zoom, scene.fit) * zoom;
+        scene.text.style.transform = `scale(${textScale.toFixed(4)})`;
         scene.text.style.opacity = (enter * exit).toFixed(3);
 
         if (scene.hl) {
@@ -202,7 +215,13 @@ export function HomeScenes({ aerial = [], closeUps = [] }: { aerial?: readonly P
           if (small.matches && o.hidden) continue;
           const z = Math.pow(scale, o.d);
           const px = ((o.x * W) / 100) * xm * z + pointer.x * 18 * o.d;
-          const py = ((o.y * H) / 100) * z + pointer.y * 12 * o.d;
+          let py = ((o.y * H) / 100) * z + pointer.y * 12 * o.d;
+          // Objek di atas/bawah judul tidak pernah menutupi judul (titik tumpu skala teks ada di 56% tingginya).
+          if (Math.abs(o.y) >= 20) {
+            const middle = -0.06 * scene.height * (textScale - 1);
+            const clear = (scene.height * textScale) / 2 + o.half * z + H * 0.015;
+            py = o.y < 0 ? Math.min(py, middle - clear) : Math.max(py, middle + clear);
+          }
           o.node.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0) translate(-50%,-50%) rotate(${o.r}deg) scale(${z.toFixed(3)})`;
           o.node.style.opacity = (enter * fade).toFixed(3);
         }
@@ -223,9 +242,17 @@ export function HomeScenes({ aerial = [], closeUps = [] }: { aerial?: readonly P
       if (stage.dataset.tone !== tone) stage.dataset.tone = tone;
       if (skip) skip.style.visibility = P < N - T0 - 0.3 ? "visible" : "hidden";
 
-      if (Math.abs(pointer.tx - pointer.x) > 0.002 || Math.abs(pointer.ty - pointer.y) > 0.002) schedule();
+      return pointer.x !== pointer.tx || pointer.y !== pointer.ty;
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    // Di desktop guliran sudah dihaluskan Lenis, jadi jeda susulannya lebih pendek.
+    const follower = createFollower({ read, render, tau: () => (fine.matches ? 70 : 110) });
+    let onScreen = true;
+    const schedule = () => { if (onScreen) follower.kick(); };
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (!onScreen) follower.stop();
+      follower.jump();
+    });
     const move = (event: PointerEvent) => {
       if (!fine.matches) return;
       pointer.tx = (event.clientX / window.innerWidth - 0.5) * 2;
@@ -237,13 +264,16 @@ export function HomeScenes({ aerial = [], closeUps = [] }: { aerial?: readonly P
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", move, { passive: true });
-    resize();
+    measure();
+    follower.jump();
+    observer.observe(section);
     document.fonts?.ready.then(resize);
     return () => {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", move);
-      cancelAnimationFrame(frame);
+      observer.disconnect();
+      follower.stop();
     };
   }, []);
 

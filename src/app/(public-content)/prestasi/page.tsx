@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { ContentDate, ContentImage, ContentPage, ImageSlot, ListFeedback } from "@/components/public-content/ui";
-import { Pagination } from "@/components/public-content/pagination";
+import { CardGrid, ContentDate, ContentImage, ContentPage, ImageSlot, ListFeedback } from "@/components/public-content/ui";
+import { Pagination, ResultsCount } from "@/components/public-content/pagination";
 import styles from "@/components/public-content/content.module.css";
 import { achievements, loadPhotoTour } from "@/features/public-content/source.server";
 import { lastPage, pageHref, readPage } from "@/features/public-content/pagination";
@@ -18,16 +18,19 @@ export default async function AchievementsPage({ searchParams }: { searchParams:
   if (page > lastPage(result)) redirect(pageHref("/prestasi", lastPage(result)));
   return (
     <ContentPage title="Prestasi" cover="achievements" coverPhoto={pickPhoto(tour.closeUps, 1)} intro="Publikasi prestasi mahasiswa Asrama Telkom University.">
-      {result.items.length ? <ul className={styles.grid}>
-        {result.items.map((item) => <li key={item.slug}>
-          <article className={styles.card}>
+      <ResultsCount {...result} noun="prestasi" />
+      {result.items.length ? <CardGrid items={result.items}>
+        {(item, { lead }) => (
+          <article className={`${styles.card} ${lead ? styles.lead : ""}`}>
             {item.thumbnail ? <ContentImage image={item.thumbnail} /> : <ImageSlot />}
-            <ContentDate value={item.publishedAt} />
-            <h2>{item.title}</h2>
-            {item.summary && <p>{item.summary}</p>}
+            <div className={styles.cardText}>
+              <ContentDate value={item.publishedAt} />
+              <h2>{item.title}</h2>
+              {item.summary && <p>{item.summary}</p>}
+            </div>
           </article>
-        </li>)}
-      </ul> : <ListFeedback message="Belum ada publikasi prestasi yang tersedia." />}
+        )}
+      </CardGrid> : <ListFeedback message="Belum ada publikasi prestasi yang tersedia." />}
       <Pagination {...result} href={(target) => pageHref("/prestasi", target)} />
     </ContentPage>
   );

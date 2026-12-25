@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { Pagination } from "@/components/public-content/pagination";
-import { ContentDate, ContentPage, ListFeedback } from "@/components/public-content/ui";
+import { Pagination, ResultsCount } from "@/components/public-content/pagination";
+import { CardGrid, ContentDate, ContentPage, ListFeedback } from "@/components/public-content/ui";
 import styles from "@/components/public-content/content.module.css";
 import { CategoryTabs } from "@/components/site/category-tabs";
 import { NewsCard } from "@/features/news/news-card";
@@ -39,11 +39,12 @@ export default async function NewsPage({
         ]}
       />
 
+      <ResultsCount {...result} noun={active} />
       {result.kind === "berita" ? (
         result.items.length ? (
-          <ul className={styles.grid}>
-            {result.items.map((article) => <li key={article.slug}><NewsCard article={article} /></li>)}
-          </ul>
+          <CardGrid items={result.items} latestFirst={page === 1}>
+            {(article, { lead, latest }) => <NewsCard article={article} lead={lead} latest={latest} />}
+          </CardGrid>
         ) : <ListFeedback message="Belum ada berita yang diterbitkan." />
       ) : result.items.length ? (
         <ul className={styles.list}>

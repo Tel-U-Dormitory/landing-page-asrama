@@ -134,8 +134,12 @@ test("photo contract preserves current narratives/focus and hero indexing withou
   // Existing local assets prove view-model compatibility, not public API URL validity.
   const tour = { slug: "asrama", aerial: wire(aerial).reverse(), closeUps: wire(closeUps).reverse() } satisfies PhotoTourDto;
   const original = JSON.stringify(tour);
-  expect(toPhotos(tour.aerial)).toEqual(aerial);
-  expect(toPhotos(tour.closeUps)).toEqual(closeUps);
+  const sized = (items: typeof aerial, source: PhotoTourDto["aerial"]) => items.map((item) => {
+    const { width, height } = source.find(({ image }) => image.url === item.src)!.image;
+    return { ...item, width, height };
+  });
+  expect(toPhotos(tour.aerial)).toEqual(sized(aerial, tour.aerial));
+  expect(toPhotos(tour.closeUps)).toEqual(sized(closeUps, tour.closeUps));
   expect(JSON.stringify(tour)).toBe(original);
   expect(spec.components.schemas.PhotoTour.properties.aerial.minItems).toBe(3);
   expect(spec.components.schemas.PhotoTour.properties.closeUps.minItems).toBe(2);

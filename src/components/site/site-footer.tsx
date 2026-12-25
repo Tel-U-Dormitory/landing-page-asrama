@@ -24,6 +24,7 @@ export function SiteFooter({ aerial = [], closeUps = [] }: { aerial?: readonly P
   return (
     <footer className={styles.footer}>
       <section className={styles.cta} data-tone="dark" aria-labelledby="ajakan-judul">
+        <div className={styles.ctaCopy}>
         {(photoA || photoB) && (
           <div className={styles.ctaPhotos} aria-hidden="true">
             {photoA && <span><Image unoptimized src={photoA.src} alt="" fill sizes="(max-width: 48rem) 40vw, 22vw" style={{ objectPosition: photoA.focus }} /></span>}
@@ -31,6 +32,7 @@ export function SiteFooter({ aerial = [], closeUps = [] }: { aerial?: readonly P
           </div>
         )}
         <h2 id="ajakan-judul" className={styles.ctaTitle}>Ayo<br />jelajahi!</h2>
+        </div>
         <ul className={styles.ctaLinks}>
           {explore.map((item) => (
             <li key={item.href}>

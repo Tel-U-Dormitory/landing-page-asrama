@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
-import { Pagination } from "@/components/public-content/pagination";
-import { ContentPage, ListFeedback } from "@/components/public-content/ui";
-import styles from "@/components/public-content/content.module.css";
+import { Pagination, ResultsCount } from "@/components/public-content/pagination";
+import { CardGrid, ContentPage, ListFeedback } from "@/components/public-content/ui";
 import { EventCard } from "@/features/events/event-card";
 import { lastPage, pageHref, readPage } from "@/features/public-content/pagination";
 import { events, loadPhotoTour } from "@/features/public-content/source.server";
@@ -28,10 +27,9 @@ export default async function EventsPage({
 
   return (
     <ContentPage title="Kegiatan" cover="events" coverPhoto={pickPhoto(tour.closeUps, 0)} intro="Jelajahi agenda kegiatan publik Telkom University Dormitory.">
+      <ResultsCount {...result} noun="kegiatan" />
       {result.items.length ? (
-        <ul className={styles.grid}>
-          {result.items.map((event) => <li key={event.slug}><EventCard event={event} /></li>)}
-        </ul>
+        <CardGrid items={result.items}>{(event, { lead }) => <EventCard event={event} lead={lead} />}</CardGrid>
       ) : <ListFeedback message="Belum ada kegiatan publik." />}
       <Pagination {...result} href={(target) => pageHref("/events", target)} />
     </ContentPage>

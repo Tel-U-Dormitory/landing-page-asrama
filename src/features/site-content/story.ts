@@ -1,5 +1,5 @@
 // Foto asli kawasan asrama. Taruh file di public/asrama/. Ubah teks di sini kapan saja.
-export type Photo = { src: string; alt: string; focus: string; title: string; text: string };
+export type Photo = { src: string; alt: string; focus: string; title: string; text: string; width?: number; height?: number };
 
 // Urutan = urutan cerita saat di-scroll. Foto pertama juga dipakai di hero.
 export const aerial: Photo[] = [
