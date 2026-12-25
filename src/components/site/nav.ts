@@ -6,6 +6,7 @@ export const siteNav = [
   { href: "/events", label: "Kegiatan" },
   { href: "/berita", label: "Berita" },
   { href: "/prestasi", label: "Prestasi" },
+  { href: "/pengaduan", label: "Pengaduan" },
 ] as const;
 
 export function isActive(pathname: string, href: string) {
