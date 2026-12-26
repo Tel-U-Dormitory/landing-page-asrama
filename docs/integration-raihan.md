@@ -1,4 +1,4 @@
-> **Dokumen historis, superseded untuk status runtime (audit 9 Desember 2026).** Rujuk [implementasi canonical](implementation.md). Kegiatan target milik editorial CMS, bukan Events operasional; fixture tidak diaktifkan source runtime, dan berita/pengumuman/prestasi sudah memiliki adapter CMS. Instruksi flag fixture di bawah tidak berlaku pada kode sekarang.
+> **Dokumen historis, superseded untuk status runtime (audit 9 Desember 2026).** Rujuk [implementasi canonical](implementasi.md). Kegiatan target milik editorial CMS, bukan Events operasional; fixture tidak diaktifkan source runtime, dan berita/pengumuman/prestasi sudah memiliki adapter CMS. Instruksi flag fixture di bawah tidak berlaku pada kode sekarang.
 
 # Integrasi konten publik Raihan
 

@@ -3,7 +3,6 @@ import Link from "next/link";
 import logo from "@/assets/telkom-dorm.png";
 import { pickPhoto } from "@/features/site-content/photo-helpers";
 import type { Photo } from "@/features/site-content/story";
-import { siteNav } from "./nav";
 import styles from "./site.module.css";
 
 const explore = [
@@ -18,7 +17,9 @@ const info = [
   { href: "/berita", label: "Berita dan dokumentasi" },
 ] as const;
 
-export function SiteFooter({ aerial = [], closeUps = [] }: { aerial?: readonly Photo[]; closeUps?: readonly Photo[] }) {
+export function SiteFooter({ nav, aerial = [], closeUps = [] }: {
+  nav: readonly { href: string; label: string }[]; aerial?: readonly Photo[]; closeUps?: readonly Photo[];
+}) {
   const photoA = pickPhoto(closeUps, 3);
   const photoB = pickPhoto(aerial, 1);
   return (
@@ -55,7 +56,7 @@ export function SiteFooter({ aerial = [], closeUps = [] }: { aerial?: readonly P
           </div>
           <nav aria-label="Tautan footer">
             <h2>Jelajahi</h2>
-            <ul>{siteNav.map(({ href, label }) => <li key={href}><Link href={href} prefetch={false}>{label}</Link></li>)}</ul>
+            <ul>{nav.map(({ href, label }) => <li key={href}><Link href={href} prefetch={false}>{label}</Link></li>)}</ul>
           </nav>
           <nav aria-label="Informasi">
             <h2>Informasi</h2>

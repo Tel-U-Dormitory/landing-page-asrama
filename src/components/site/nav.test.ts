@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { isActive, siteNav } from "./nav";
+import { reportConfig } from "@/features/reports/config";
+import { isActive, navItems, siteNav } from "./nav";
 
 test("navigasi publik tidak memuat tautan login RESORA (FR-WEB-013 Rejected)", () => {
   for (const { href } of siteNav) {
@@ -17,4 +18,12 @@ test("penanda halaman aktif", () => {
 
 test("akses tur asrama berasal dari halaman publik, di luar menu utama", () => {
   expect(siteNav.map(({ href }) => String(href))).not.toContain("/asrama");
+});
+
+test("menu Pengaduan hanya muncul bila rahasia dan kontak darurat terisi", () => {
+  expect(reportConfig({})).toBeUndefined();
+  expect(reportConfig({ REPORTS_SHARED_SECRET: "x", REPORTS_EMERGENCY_CONTACT: " " })).toBeUndefined();
+  expect(reportConfig({ REPORTS_SHARED_SECRET: "x", REPORTS_EMERGENCY_CONTACT: "Pos jaga" })).toBeDefined();
+  expect(navItems(false).map((item) => item.href)).not.toContain("/pengaduan");
+  expect(navItems(true).at(-1)?.href).toBe("/pengaduan");
 });

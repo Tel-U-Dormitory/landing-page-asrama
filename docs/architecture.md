@@ -1,6 +1,6 @@
 # Arsitektur
 
-Baseline audit P00, 9 Desember 2026. [Implementasi dan handoff](implementation.md).
+Baseline audit P00, 9 Desember 2026. [Implementasi dan handoff](implementasi.md).
 
 ```text
 Next.js server routes → repository publik → CMS HTTP client → REST RESORA v2

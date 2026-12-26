@@ -3,7 +3,7 @@
 Website publik Next.js pada repository mandiri, terpisah dari backend/editor RESORA.
 Integrasi berita/dokumentasi/pengumuman/prestasi melalui public read-only API, server-side,
 no-store dan timeout 5 detik. Tidak ada fallback fixture atau konfigurasi alternatif.
-Event/profil SR belum memiliki adapter API dan tetap kosong; kontrak Fase 6 sudah tersedia.
+Kegiatan, gedung, SR, halaman terstruktur, dan tur foto memakai endpoint yang sama.
 
 ## Konfigurasi
 
@@ -41,6 +41,6 @@ tanpa memilih/mengubah database atau membuat credential aplikasi.
 [Kontrak Fase 6](docs/landing-page-phase6-api-contract.md) ·
 [OpenAPI Fase 6](docs/phase6-public-api.openapi.json).
 
-## Dokumentasi implementasi dan handoff
+## Dokumentasi
 
-[Implementasi aktual dan laporan Fase 0](docs/implementation.md) — peta delapan sumber, seluruh consumer foto, hasil test/check, defect dan batas verifikasi. Status historis pada dokumen awal tidak mengalahkan laporan ini.
+[Konteks](CONTEXT.md) · [Aturan kerja](AGENTS.md) · [Implementasi](docs/implementasi.md)

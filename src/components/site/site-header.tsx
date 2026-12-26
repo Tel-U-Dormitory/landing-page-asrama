@@ -5,10 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import logo from "@/assets/telkom-dorm.png";
-import { isActive, siteNav } from "./nav";
+import { isActive } from "./nav";
 import styles from "./site.module.css";
 
-export function SiteHeader() {
+export function SiteHeader({ nav }: { nav: readonly { href: string; label: string }[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -88,7 +88,7 @@ export function SiteHeader() {
         <div className={styles.menuSheet}>
           <nav aria-label="Navigasi utama" className={styles.menuNav}>
             <ul>
-              {siteNav.map(({ href, label }, index) => (
+              {nav.map(({ href, label }, index) => (
                 <li key={href} style={{ "--i": index } as CSSProperties}>
                   <Link href={href} prefetch={false} aria-current={isActive(pathname, href) ? "page" : undefined} onClick={() => setOpen(false)}>
                     <span>{label}</span>
