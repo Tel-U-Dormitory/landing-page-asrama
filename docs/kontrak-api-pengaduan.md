@@ -1,6 +1,6 @@
 # Kontrak API pengaduan isu sosial
 
-**Status: usulan 26 Desember 2026. Belum disetujui, belum ada di RESORA.** Menggantikan draf bagian 9 di kontrak CMS. Rencana pengerjaannya: [rencana-resora-pengaduan.md](rencana-resora-pengaduan.md).
+**Status: sudah diterapkan di cabang masing-masing repo (27 Desember 2026), belum dirilis.** Situs: `src/features/reports/`. RESORA: modul `pengaduan` di cabang `fitur/pengaduan`. Menggantikan draf bagian 9 di kontrak CMS. Rencana rilis: [rencana-resora-pengaduan.md](rencana-resora-pengaduan.md).
 
 ## Alur
 
@@ -17,7 +17,7 @@ Berubah dari draf: bukti tidak dikirim `multipart` lewat server landing (bisa sa
 | Header | Isi |
 | --- | --- |
 | `X-Reports-Token` | Rahasia bersama. Variabel `REPORTS_SHARED_SECRET`, hanya di server, tidak pernah ke browser |
-| `X-Reporter-IP` | IP pengunjung dari proxy tepercaya. Dipakai **hanya** untuk batas laju. Tanpa ini semua pelapor terhitung satu IP |
+| `X-Reporter-IP` | IP pengunjung: entri terakhir `X-Forwarded-For` dari proxy di depan situs. Dipakai **hanya** untuk batas laju. Tanpa ini semua pelapor terhitung satu IP |
 | `Idempotency-Key` | UUID per isian form, supaya klik ganda atau kirim ulang tidak membuat dua laporan |
 
 Tanpa token yang benar: `401`. Tidak ada CORS dan tidak ada endpoint baca. Semua jawaban `Cache-Control: no-store`.
@@ -35,7 +35,7 @@ Tanpa token yang benar: `401`. Tidak ada CORS dan tidak ada endpoint baca. Semua
   "headers": { "content-type": "image/jpeg", "if-none-match": "*" }, "expiresInSeconds": 300 }] }
 ```
 
-Paling banyak 5 berkas JPEG, PNG, atau WebP, masing-masing 10 MB. Video menunggu [keputusan](rencana-resora-pengaduan.md#keputusan-yang-harus-dijawab).
+Paling banyak 5 berkas JPEG, PNG, atau WebP, masing-masing 10 MB. Video belum diterima.
 
 ## `POST /api/v1/public/reports`
 
@@ -70,3 +70,4 @@ Paling banyak 5 berkas JPEG, PNG, atau WebP, masing-masing 10 MB. Video menunggu
 - Isi laporan tidak disimpan di `localStorage`, log, atau analitik.
 - Kontak darurat dan pemberitahuan privasi tampil di halaman, juga saat form gagal.
 - Daftar gedung dibaca dari API, bukan konstanta.
+- Bucket privat RESORA mengizinkan CORS `PUT` dari alamat situs (header `content-type`, `if-none-match`).

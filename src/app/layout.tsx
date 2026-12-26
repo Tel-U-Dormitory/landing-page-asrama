@@ -6,6 +6,8 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { PageTransition } from "@/components/site/page-transition";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
 import { SiteHeader } from "@/components/site/site-header";
+import { navItems } from "@/components/site/nav";
+import { reportConfig } from "@/features/reports/config";
 import { loadPhotoTour } from "@/features/public-content/source.server";
 import { publicSiteUrl } from "@/features/site-content/site-url";
 import "./globals.css";
@@ -40,15 +42,17 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#e1112b" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
+  await connection();
   const tour = await loadPhotoTour();
+  const nav = navItems(Boolean(reportConfig()));
   return (
     <html lang="id" className={`${sans.variable} ${display.variable}`} data-scroll-behavior="smooth" data-tone="dark">
       <body>
         <a className="skip-link" href="#konten">Lewati ke konten</a>
         <SmoothScroll />
-        <SiteHeader />
+        <SiteHeader nav={nav} />
         <PageTransition>{children}</PageTransition>
-        <SiteFooter aerial={tour.aerial} closeUps={tour.closeUps} />
+        <SiteFooter nav={nav} aerial={tour.aerial} closeUps={tour.closeUps} />
       </body>
     </html>
   );

@@ -6,8 +6,12 @@ export const siteNav = [
   { href: "/events", label: "Kegiatan" },
   { href: "/berita", label: "Berita" },
   { href: "/prestasi", label: "Prestasi" },
-  { href: "/pengaduan", label: "Pengaduan" },
 ] as const;
+
+// Pengaduan hanya masuk navigasi bila sudah aktif (features/reports/config.ts).
+export function navItems(reports: boolean): readonly { href: string; label: string }[] {
+  return reports ? [...siteNav, { href: "/pengaduan", label: "Pengaduan" }] : siteNav;
+}
 
 export function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
