@@ -10,3 +10,6 @@ next-env.d.ts
 *.log
 *.tmp
 *.pem
+
+# Alat simulasi lokal (foto contoh tidak untuk dipublikasikan)
+testing/
