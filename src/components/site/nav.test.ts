@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { reportConfig } from "@/features/reports/config";
-import { isActive, navItems, siteNav } from "./nav";
+import { isActive, navItems, siteNav, splitReport } from "./nav";
 
 test("navigasi publik tidak memuat tautan login RESORA (FR-WEB-013 Rejected)", () => {
   for (const { href } of siteNav) {
@@ -26,4 +26,9 @@ test("menu Pengaduan hanya muncul bila rahasia dan kontak darurat terisi", () =>
   expect(reportConfig({ REPORTS_SHARED_SECRET: "x", REPORTS_EMERGENCY_CONTACT: "Pos jaga" })).toBeDefined();
   expect(navItems(false).map((item) => item.href)).not.toContain("/pengaduan");
   expect(navItems(true).at(-1)?.href).toBe("/pengaduan");
+});
+
+test("pengaduan disorot terpisah di header, tidak dobel dengan butir menu biasa", () => {
+  expect(splitReport(navItems(true))).toEqual({ reports: true, items: [...siteNav] });
+  expect(splitReport(navItems(false))).toEqual({ reports: false, items: [...siteNav] });
 });

@@ -5,11 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import logo from "@/assets/telkom-dorm.png";
-import { isActive } from "./nav";
+import { isActive, reportHref, splitReport } from "./nav";
 import styles from "./site.module.css";
 
 export function SiteHeader({ nav }: { nav: readonly { href: string; label: string }[] }) {
   const pathname = usePathname();
+  // Pengaduan disorot terpisah, jadi tidak tampil dua kali di menu.
+  const { reports, items } = splitReport(nav);
+  const reportCurrent = isActive(pathname, reportHref) ? "page" : undefined;
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -88,7 +91,7 @@ export function SiteHeader({ nav }: { nav: readonly { href: string; label: strin
         <div className={styles.menuSheet}>
           <nav aria-label="Navigasi utama" className={styles.menuNav}>
             <ul>
-              {nav.map(({ href, label }, index) => (
+              {items.map(({ href, label }, index) => (
                 <li key={href} style={{ "--i": index } as CSSProperties}>
                   <Link href={href} prefetch={false} aria-current={isActive(pathname, href) ? "page" : undefined} onClick={() => setOpen(false)}>
                     <span>{label}</span>
@@ -97,10 +100,33 @@ export function SiteHeader({ nav }: { nav: readonly { href: string; label: strin
               ))}
             </ul>
           </nav>
-          <p className={styles.menuFoot}>
-            <strong>Telkom University Dormitory</strong>
-            Asrama Putra dan Putri Telkom University
-          </p>
+          <div className={styles.menuBottom}>
+            {reports && (
+              <Link href={reportHref} prefetch={false} className={styles.menuReport} aria-current={reportCurrent} onClick={() => setOpen(false)}>
+                <span className={styles.menuReportIcon} aria-hidden="true">
+                  {/* Ikon "megaphone" dari Lucide (lucide-static v1.96.0, lisensi ISC), disalin apa adanya. */}
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
+                    <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" />
+                    <path d="M8 6v8" />
+                  </svg>
+                </span>
+                <span className={styles.menuReportText}>
+                  <span className={styles.menuReportAsk}>Ada isu sosial di asrama?</span>
+                  <span className={styles.menuReportCta}>Laporkan di sini</span>
+                </span>
+                <span className={styles.menuReportGo} aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </span>
+              </Link>
+            )}
+            <p className={styles.menuFoot}>
+              <strong>Telkom University Dormitory</strong>
+              Asrama Putra dan Putri Telkom University
+            </p>
+          </div>
         </div>
       </div>
     </>

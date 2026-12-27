@@ -6,7 +6,8 @@ Serah terima antarsesi. **Baca ini dulu, perbarui sebelum selesai.** Tulis kondi
 
 Diperbarui: 27 Desember 2026
 
-- Cabang `feat/pengaduan` (belum di-commit): menu Pengaduan tersembunyi sampai dikonfigurasi, dan form sudah tersambung ke RESORA.
+- Form pengaduan sudah tersambung ke RESORA dan ada di `dev`; menunya tersembunyi sampai dikonfigurasi.
+- Cabang `feat/highlight-pengaduan` (belum di-commit): pengaduan disorot sebagai kartu ajakan di dalam menu, tidak lagi sebagai butir menu biasa.
 - Pasangannya di RESORA: cabang `fitur/pengaduan`, folder `../RESORA-pengaduan` (belum di-commit).
 - Dicoba di komputer ini dengan database sekali pakai dan penyimpanan tiruan: kirim dari situs (375px) sampai terbaca di dashboard SR. Belum dicoba dengan R2 asli, HP asli, atau RESORA produksi.
 - `dev` belum siap di-merge ke `main`, lihat [laporan QA](docs/laporan-qa-2026-12-26.md). Temuan selain pengaduan belum dikerjakan.
