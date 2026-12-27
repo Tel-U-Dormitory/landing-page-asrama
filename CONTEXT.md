@@ -4,10 +4,10 @@ Serah terima antarsesi. **Baca ini dulu, perbarui sebelum selesai.** Tulis kondi
 
 ## Sekarang
 
-Diperbarui: 27 Desember 2026
+Diperbarui: 28 Desember 2026
 
-- Form pengaduan sudah tersambung ke RESORA dan ada di `dev`; menunya tersembunyi sampai dikonfigurasi.
-- Cabang `feat/highlight-pengaduan` (belum di-commit): pengaduan disorot sebagai kartu ajakan di dalam menu, tidak lagi sebagai butir menu biasa.
+- Form pengaduan sudah tersambung ke RESORA dan ada di `dev`; menunya tersembunyi sampai dikonfigurasi dan disorot sebagai kartu ajakan di dalam menu.
+- Cabang `feat/recaptcha-pengaduan` (belum di-commit): gerbang reCAPTCHA v2 saat pertama masuk web (bawaan mati) dan reCAPTCHA plus batas per IP di form pengaduan. Diuji dengan RESORA tiruan lokal; belum dengan kunci reCAPTCHA asli, HP asli, atau RESORA staging.
 - Pasangannya di RESORA: cabang `fitur/pengaduan`, folder `../RESORA-pengaduan` (belum di-commit).
 - Dicoba di komputer ini dengan database sekali pakai dan penyimpanan tiruan: kirim dari situs (375px) sampai terbaca di dashboard SR. Belum dicoba dengan R2 asli, HP asli, atau RESORA produksi.
 - `dev` belum siap di-merge ke `main`, lihat [laporan QA](docs/laporan-qa-2026-12-26.md). Temuan selain pengaduan belum dikerjakan.
@@ -24,6 +24,7 @@ Tanyakan ke pemilik proyek, jangan dikarang.
 
 - Teks kontak darurat untuk halaman Pengaduan (wajib sebelum rilis 2).
 - Percobaan di `testing/simulasi-1-tahun` diambil sebagian atau tidak?
+- Perlu tidak kalimat privasi tentang reCAPTCHA (data pengunjung ke Google) di halaman Pengaduan? Pemilik proyek sedang menanyakan; jangan ditambah dulu.
 
 ## Keputusan yang perlu diingat
 
