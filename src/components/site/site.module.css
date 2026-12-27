@@ -52,6 +52,22 @@
 .menuNav a[aria-current="page"] { color: var(--ink); }
 .menuNav ul:has(a:hover) a:not(:hover) { color: var(--red); }
 .menuNav a:hover, .menuNav a:focus-visible { color: var(--ink); }
+.menuBottom { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem 2rem; }
+.menuReport { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.1rem 1rem 1rem; border-radius: var(--radius-sm); background: var(--red); color: #fff; text-decoration: none; box-shadow: 0 .3rem 0 var(--red-deep), 0 .9rem 1.6rem rgb(120 10 25 / .22); transition: transform .2s var(--ease), box-shadow .2s; }
+.menuOpen .menuReport { animation: reportIn .6s var(--ease) .55s both; }
+.menuReport:active { transform: translateY(.2rem); box-shadow: 0 .1rem 0 var(--red-deep); }
+.menuReport:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.menuReportIcon { flex: none; display: grid; place-items: center; width: 3.1rem; height: 3.1rem; border-radius: .85rem; background: #fff; color: var(--red); }
+.menuReportIcon svg { width: 28px; height: 28px; }
+.menuReportText { flex: 1; display: grid; gap: .3rem; min-width: 0; }
+.menuReportGo { flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: #fff; color: var(--red); }
+.menuReportGo svg { width: 1.15rem; height: 1.15rem; transition: translate .2s var(--ease); }
+.menuReport:hover .menuReportGo svg, .menuReport:focus-visible .menuReportGo svg { translate: .15rem 0; }
+.menuReportAsk { font-size: .95rem; font-weight: 700; }
+.menuReportCta { font: 400 clamp(1.5rem, 3.4vw, 2.1rem) / 1 var(--display); letter-spacing: .02em; text-transform: uppercase; }
+@keyframes reportIn { from { opacity: 0; translate: 0 1rem; } }
+@media (hover: hover) and (pointer: fine) { .menuReport:hover { transform: translateY(-.15rem); box-shadow: 0 .45rem 0 var(--red-deep), 0 1.1rem 1.8rem rgb(120 10 25 / .26); } }
+@media (max-width: 48rem) { .menuBottom { flex-direction: column; align-items: stretch; } }
 .menuFoot { margin: 0; display: grid; gap: .1rem; max-width: 22rem; color: var(--body); font-size: .85rem; line-height: 1.4; }
 .menuFoot strong { color: var(--ink); font-size: .9rem; }
 

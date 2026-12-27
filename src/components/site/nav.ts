@@ -8,9 +8,16 @@ export const siteNav = [
   { href: "/prestasi", label: "Prestasi" },
 ] as const;
 
+export const reportHref = "/pengaduan";
+
 // Pengaduan hanya masuk navigasi bila sudah aktif (features/reports/config.ts).
+// Header menampilkannya sebagai sorotan tersendiri, bukan butir menu biasa (site-header.tsx).
 export function navItems(reports: boolean): readonly { href: string; label: string }[] {
-  return reports ? [...siteNav, { href: "/pengaduan", label: "Pengaduan" }] : siteNav;
+  return reports ? [...siteNav, { href: reportHref, label: "Pengaduan" }] : siteNav;
+}
+
+export function splitReport(nav: readonly { href: string; label: string }[]) {
+  return { reports: nav.some((item) => item.href === reportHref), items: nav.filter((item) => item.href !== reportHref) };
 }
 
 export function isActive(pathname: string, href: string) {

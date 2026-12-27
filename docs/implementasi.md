@@ -16,7 +16,7 @@ Browser → Next.js (server) → RESORA /api/v1/public/cms → DB
 | `/events`, `/events/[slug]` | kegiatan beserta foto dan video |
 | `/prestasi` | prestasi, tanpa detail |
 | `/asrama`, `/senior-resident` | gedung, SR, halaman terstruktur |
-| `/pengaduan` | form laporan ke RESORA; 404 dan tidak ada di menu selama belum dikonfigurasi |
+| `/pengaduan` | form laporan ke RESORA; 404 dan tidak ada di menu selama belum dikonfigurasi. Bila aktif, menu menyorotnya sebagai kartu "Ada isu sosial di asrama? Laporkan di sini", bukan butir menu biasa |
 | `/pengumuman`, `/profil-sr` | pengalihan |
 | `/healthz` | hanya tanda hidup, tidak memeriksa RESORA |
 
