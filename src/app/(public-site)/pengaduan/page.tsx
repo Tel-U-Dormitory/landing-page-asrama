@@ -4,6 +4,7 @@ import { ContentPage } from "@/components/public-content/ui";
 import { ReportForm } from "@/components/site/report-form";
 import styles from "@/components/site/site.module.css";
 import { buildings } from "@/features/public-content/source.server";
+import { reportCaptcha } from "@/features/human/config";
 import { reportConfig } from "@/features/reports/config";
 
 export const metadata = { title: "Pengaduan" };
@@ -12,6 +13,8 @@ export default async function ReportPage() {
   await connection();
   const config = reportConfig();
   if (!config) notFound();
+  // Di web online tanpa kunci reCAPTCHA yang sah, form tidak ditampilkan; kontak darurat tetap ada.
+  const captcha = reportCaptcha();
   // Kontak darurat tetap tampil walau daftar gedung gagal dimuat.
   const list = await buildings.list().catch(() => null);
 
@@ -25,9 +28,12 @@ export default async function ReportPage() {
           foto dihapus 12 bulan setelah laporan ditutup.
         </p>
       </aside>
-      {list?.length
-        ? <ReportForm buildings={list} formKey={crypto.randomUUID()} />
-        : <p role="alert">Form belum bisa dimuat. Muat ulang halaman sebentar lagi.</p>}
+      {captcha.mode === "blocked"
+        ? <p role="alert">Form pengaduan sedang tidak bisa dipakai. Hubungi kontak di atas.</p>
+        : list?.length
+          ? <ReportForm buildings={list} formKey={crypto.randomUUID()} emergencyContact={config.emergencyContact}
+              siteKey={captcha.mode === "on" ? captcha.keys.siteKey : null} />
+          : <p role="alert">Form belum bisa dimuat. Muat ulang halaman sebentar lagi.</p>}
     </ContentPage>
   );
 }

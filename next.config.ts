@@ -12,7 +12,7 @@ const config: NextConfig = {
           {
             key: "Content-Security-Policy",
             value:
-              "frame-src 'self' https://www.youtube-nocookie.com; media-src 'self' https:; object-src 'none'; frame-ancestors 'none';",
+              "frame-src 'self' https://www.youtube-nocookie.com https://www.google.com https://www.recaptcha.net; media-src 'self' https:; object-src 'none'; frame-ancestors 'none';",
           },
         ],
       },
