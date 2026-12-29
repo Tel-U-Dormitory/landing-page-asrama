@@ -9,15 +9,17 @@ export const siteNav = [
 ] as const;
 
 export const reportHref = "/pengaduan";
+export const aspirationHref = "/aspirasi";
 
 // Pengaduan hanya masuk navigasi bila sudah aktif (features/reports/config.ts).
 // Header menampilkannya sebagai sorotan tersendiri, bukan butir menu biasa (site-header.tsx).
-export function navItems(reports: boolean): readonly { href: string; label: string }[] {
-  return reports ? [...siteNav, { href: reportHref, label: "Pengaduan" }] : siteNav;
+export function navItems(reports: boolean, aspirations = false): readonly { href: string; label: string }[] {
+  return [...siteNav, ...(reports ? [{ href: reportHref, label: "Pengaduan" }] : []), ...(aspirations ? [{ href: aspirationHref, label: "Aspirasi" }] : [])];
 }
 
-export function splitReport(nav: readonly { href: string; label: string }[]) {
-  return { reports: nav.some((item) => item.href === reportHref), items: nav.filter((item) => item.href !== reportHref) };
+export function splitActions(nav: readonly { href: string; label: string }[]) {
+  return { reports: nav.some((item) => item.href === reportHref), aspirations: nav.some((item) => item.href === aspirationHref),
+    items: nav.filter((item) => item.href !== reportHref && item.href !== aspirationHref) };
 }
 
 export function isActive(pathname: string, href: string) {

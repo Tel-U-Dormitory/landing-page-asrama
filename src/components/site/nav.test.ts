@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { reportConfig } from "@/features/reports/config";
-import { isActive, navItems, siteNav, splitReport } from "./nav";
+import { isActive, navItems, siteNav, splitActions } from "./nav";
 
 test("navigasi publik tidak memuat tautan login RESORA (FR-WEB-013 Rejected)", () => {
   for (const { href } of siteNav) {
@@ -29,6 +29,19 @@ test("menu Pengaduan hanya muncul bila rahasia dan kontak darurat terisi", () =>
 });
 
 test("pengaduan disorot terpisah di header, tidak dobel dengan butir menu biasa", () => {
-  expect(splitReport(navItems(true))).toEqual({ reports: true, items: [...siteNav] });
-  expect(splitReport(navItems(false))).toEqual({ reports: false, items: [...siteNav] });
+  expect(splitActions(navItems(true))).toEqual({ reports: true, aspirations: false, items: [...siteNav] });
+  expect(splitActions(navItems(false))).toEqual({ reports: false, aspirations: false, items: [...siteNav] });
+});
+
+test("aspirasi aktif dengan rahasia saja; menu memisahkan kedua kartu pada semua kombinasi", async () => {
+  const { aspirationEnabled } = await import("@/features/aspirations/config");
+  expect(aspirationEnabled({})).toBe(false);
+  expect(aspirationEnabled({ REPORTS_SHARED_SECRET: " " })).toBe(false);
+  expect(aspirationEnabled({ REPORTS_SHARED_SECRET: "rekaan" })).toBe(true);
+  for (const reports of [false, true]) for (const aspirations of [false, true]) {
+    const nav = navItems(reports, aspirations);
+    expect(nav.some((item) => item.href === "/pengaduan")).toBe(reports);
+    expect(nav.some((item) => item.href === "/aspirasi")).toBe(aspirations);
+    expect(splitActions(nav)).toEqual({ reports, aspirations, items: [...siteNav] });
+  }
 });

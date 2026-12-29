@@ -4,6 +4,8 @@ const config: NextConfig = {
   agentRules: false,
   output: "standalone",
   poweredByHeader: false,
+  // Next dapat mencetak argumen server action saat dev, termasuk isi dan identitas laporan.
+  logging: { serverFunctions: false },
   async headers() {
     return [
       {

@@ -38,21 +38,22 @@
 .headerOpen .burger span:nth-child(3) { top: 1.43rem; transform: rotate(-45deg); }
 @media (hover: hover) and (pointer: fine) { .logoBadge:hover { transform: rotate(-8deg) scale(1.06); } .hdrPill:hover { transform: translateY(-.12rem); } }
 
-/* ---------- Menu layar penuh: lembar krem dengan tepi bawah miring ---------- */
+/* ---------- Menu layar penuh yang bisa digulir ---------- */
 .menu { position: fixed; inset: 0; z-index: 55; overflow: hidden; pointer-events: none; }
 .menuOpen { pointer-events: auto; }
-.menuSheet { position: absolute; inset: 0 0 8svh 0; isolation: isolate; display: grid; grid-template-rows: 1fr auto; padding: 5.5rem clamp(1rem, 5vw, 4rem) 3.2rem; transform: translateY(-112%); transition: transform .85s cubic-bezier(.76, 0, .24, 1); }
-.menuSheet::before { content: ""; position: absolute; inset: -30% -6% 0 -6%; z-index: -1; background: var(--cream); border-bottom-right-radius: 7rem; transform: skewY(-2.4deg); transform-origin: 100% 100%; }
+.menuSheet { position: absolute; inset: 0; isolation: isolate; display: grid; grid-template-rows: minmax(17rem, 1fr) auto; overflow-y: auto; overscroll-behavior: contain; gap: 1.5rem; padding: 5.5rem clamp(1rem, 5vw, 4rem) 3.2rem; transform: translateY(-112%); transition: transform .85s cubic-bezier(.76, 0, .24, 1); }
+.menuSheet::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--cream); }
 .menuOpen .menuSheet { transform: none; }
+.menuNav { min-width: 0; }
 .menuNav ul { height: 100%; margin: 0; padding: 0; list-style: none; display: grid; align-content: center; justify-items: center; }
 .menuNav li { overflow: hidden; }
 .menuNav a { display: block; color: var(--red); font: 400 min(9.6svh, 14vw) / .98 var(--display); letter-spacing: .01em; text-transform: uppercase; text-decoration: none; transition: color .2s; }
 .menuNav a span { display: block; translate: 0 105%; }
-.menuOpen .menuNav a span { animation: itemIn .75s var(--ease) both; animation-delay: calc(.28s + var(--i) * 70ms); }
+.menuOpen .menuNav a span { translate: 0 0; animation: itemIn .75s var(--ease) both; animation-delay: calc(.28s + var(--i) * 70ms); }
 .menuNav a[aria-current="page"] { color: var(--ink); }
 .menuNav ul:has(a:hover) a:not(:hover) { color: var(--red); }
 .menuNav a:hover, .menuNav a:focus-visible { color: var(--ink); }
-.menuBottom { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem 2rem; }
+.menuBottom { display: grid; gap: 1.5rem; }
 .menuReport { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.1rem 1rem 1rem; border-radius: var(--radius-sm); background: var(--red); color: #fff; text-decoration: none; box-shadow: 0 .3rem 0 var(--red-deep), 0 .9rem 1.6rem rgb(120 10 25 / .22); transition: transform .2s var(--ease), box-shadow .2s; }
 .menuOpen .menuReport { animation: reportIn .6s var(--ease) .55s both; }
 .menuReport:active { transform: translateY(.2rem); box-shadow: 0 .1rem 0 var(--red-deep); }
@@ -67,7 +68,6 @@
 .menuReportCta { font: 400 clamp(1.5rem, 3.4vw, 2.1rem) / 1 var(--display); letter-spacing: .02em; text-transform: uppercase; }
 @keyframes reportIn { from { opacity: 0; translate: 0 1rem; } }
 @media (hover: hover) and (pointer: fine) { .menuReport:hover { transform: translateY(-.15rem); box-shadow: 0 .45rem 0 var(--red-deep), 0 1.1rem 1.8rem rgb(120 10 25 / .26); } }
-@media (max-width: 48rem) { .menuBottom { flex-direction: column; align-items: stretch; } }
 .menuFoot { margin: 0; display: grid; gap: .1rem; max-width: 22rem; color: var(--body); font-size: .85rem; line-height: 1.4; }
 .menuFoot strong { color: var(--ink); font-size: .9rem; }
 
@@ -231,3 +231,57 @@
   .buildingTabs { display: none; }
 }
 @media (scripting: none) { .buildingSelect { display: none; } .buildingTabs { display: block; } }
+
+/* Dua jalur kiriman, tetap bisa digulir pada layar pendek. */
+.menuActions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.menuActions:empty { display: none; }
+.menuActions > a { flex: 1 1 20rem; min-width: 0; }
+.menuAspiration { background: #fff; color: var(--red); border: 2px solid var(--red); box-shadow: 0 .3rem 0 #e7c6cb; }
+.menuAspiration .menuReportIcon { background: var(--cream); }
+.menuAspiration:hover { box-shadow: 0 .45rem 0 #e7c6cb; }
+@media (max-width: 48rem) {
+  .menuActions { flex-direction: column; }
+  .menuActions > a { flex: auto; }
+  .menuReport { gap: .7rem; padding: .85rem; }
+  .menuReportAsk { font-size: .875rem; }
+}
+.reportUpload { gap: .5rem; color: var(--body); cursor: pointer; overflow-wrap: anywhere; transition: background .2s, border-color .2s; }
+.reportUpload svg { color: var(--red); width: 2rem; height: 2rem; }
+.reportUpload > span { max-width: 100%; min-width: 0; }
+.reportUpload input { cursor: pointer; }
+.reportUpload:hover { border-color: var(--red); background: var(--cream); }
+.reportUpload:focus-within { outline: 3px solid var(--red); outline-offset: 3px; }
+.uploadDetail, .fieldHint, .characterCount { display: block; font-size: .875rem; color: var(--body); line-height: 1.5; }
+.characterCount { text-align: right; margin-top: .4rem; }
+.fieldError { display: block; color: #b00020; margin-top: .4rem; font-weight: 700; }
+.reportField [aria-invalid="true"] { border-color: #b00020; }
+.reportField :is(input, select, textarea):focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.emergencyBlock h2 { margin: 0 0 .75rem; font-size: 1.2rem; line-height: 1.4; }
+.emergencyContact { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.25rem; }
+.contactNumber { overflow-wrap: anywhere; min-width: 0; }
+.whatsappButton { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; gap: .6rem; padding: .65rem 1rem; border-radius: var(--radius-sm); background: #126b3a; color: #fff; text-decoration: none; font-weight: 800; }
+.whatsappButton:hover { background: #0d502b; }
+.whatsappButton:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.reportFacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; list-style: none; padding: 1.25rem 0 0; margin: .75rem 0 0; border-top: 1px solid var(--line); }
+.reportFacts li { display: flex; align-items: flex-start; gap: .75rem; line-height: 1.5; }
+.reportFacts svg { flex: none; color: var(--red); }
+.visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.aspirationFacts { grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; border: 0; gap: .75rem; }
+@media (max-width: 48rem) {
+  .reportFacts { grid-template-columns: minmax(0, 1fr); }
+  .emergencyContact { align-items: stretch; flex-direction: column; }
+  .whatsappButton { width: 100%; }
+}
+
+.evidenceList { display: grid; gap: 1rem; list-style: none; padding: 0; margin: 1rem 0 0; }
+.evidenceList > li { min-width: 0; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.evidenceHeading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; }
+.evidenceHeading strong { min-width: 0; overflow-wrap: anywhere; }
+.evidenceHeading > span { color: var(--body); font-size: .875rem; }
+.evidenceList p { margin: .5rem 0; overflow-wrap: anywhere; }
+.evidenceList progress { width: 100%; height: .8rem; accent-color: var(--red); }
+.evidenceActions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.evidenceActions button, .evidenceReplace { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .5rem .9rem; border: 1px solid var(--red); border-radius: .75rem; background: #fff; color: var(--red-deep); font: inherit; font-weight: 700; cursor: pointer; }
+.evidenceReplace input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.evidenceReplace:focus-within { outline: 3px solid var(--red); outline-offset: 3px; }
+.evidenceActions :is(button, label):hover { background: var(--cream); }
