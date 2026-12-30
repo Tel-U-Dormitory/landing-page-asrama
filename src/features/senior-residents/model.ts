@@ -8,6 +8,7 @@ export type PublicSeniorResident = {
   buildingSlug: string;
   buildingName: string;
   periodLabel: string;
+  photoUrl?: string;
 };
 
 export interface SeniorResidentRepository {

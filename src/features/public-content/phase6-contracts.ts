@@ -133,7 +133,7 @@ export function toPublicEventDetail(item: EventDetailDto): PublicEvent {
 export function toPublicResident(item: PublicSeniorResident): PublicSeniorResident {
   return {
     slug: item.slug, name: item.name, role: item.role,
-    buildingSlug: item.buildingSlug, buildingName: item.buildingName, periodLabel: item.periodLabel,
+    buildingSlug: item.buildingSlug, buildingName: item.buildingName, periodLabel: item.periodLabel, photoUrl: item.photoUrl,
   };
 }
 export function toPublicBuilding(item: BuildingDto): PublicBuilding {

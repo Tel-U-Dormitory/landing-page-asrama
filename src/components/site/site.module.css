@@ -106,6 +106,9 @@
 .srCard::after { content: ""; position: absolute; right: -1.5rem; top: -1.5rem; width: 5rem; height: 5rem; border-radius: 50%; background: var(--brand-soft); transition: transform .4s var(--ease); }
 .srCard > * { position: relative; z-index: 1; }
 .avatar { flex: none; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--red); box-shadow: 0 .16rem 0 var(--red-deep); color: #fff; font: 400 1.15rem / 1 var(--display); letter-spacing: .04em; }
+.avatar img { border-radius: 50%; object-fit: cover; }
+/* Hanya tergambar bila fotonya gagal dimuat: menutup ikon gambar rusak dengan inisial. */
+.avatar img::after { content: attr(data-initials); position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: var(--red); color: #fff; }
 .srName { margin: 0 0 .15rem; font-size: 1.1rem; font-weight: 800; }
 .srMeta { margin: 0; color: var(--body); font-size: .9rem; line-height: 1.5; }
 

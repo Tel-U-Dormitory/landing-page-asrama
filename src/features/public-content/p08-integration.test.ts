@@ -55,7 +55,7 @@ test("events repository resolves /api/v1/public/cms/events and parses discrimina
   expect(seenUrls[1]).toBe(`${BASE}/events/makrab-2026`);
 });
 
-test("buildings & seniorResidents repositories handle nullable metadata and enforce exact 6 SR fields", async () => {
+test("buildings & seniorResidents repositories handle nullable metadata and enforce exact 7 SR fields", async () => {
   const api = createCmsRepositories(() => BASE, async (url) => {
     if (url.endsWith("/buildings")) {
       return Response.json({
@@ -84,8 +84,26 @@ test("buildings & seniorResidents repositories handle nullable metadata and enfo
 
   const srs = await api.seniorResidents.list("gedung-a");
   expect(srs).toHaveLength(1);
-  expect(Object.keys(srs[0]!).sort()).toEqual(["buildingName", "buildingSlug", "name", "periodLabel", "role", "slug"]);
+  expect(Object.keys(srs[0]!).sort()).toEqual(["buildingName", "buildingSlug", "name", "periodLabel", "photoUrl", "role", "slug"]);
+  expect(srs[0]?.photoUrl).toBeUndefined();
   expect(JSON.stringify(srs)).not.toContain("PRIVATE_MUST_STRIP");
+});
+
+test("seniorResidents keep safe photo URLs and fall back to initials for bad ones", async () => {
+  const good = "https://resora.example/api/v1/public/cms/senior-residents/sr-1/photo/a";
+  const photos: [unknown, string | undefined][] = [
+    [good, good],
+    ["http://localhost:3000/foto", "http://localhost:3000/foto"],
+    ["http://lain.example/foto", undefined],
+    ["https://cdn.example/foto?X-Amz-Signature=x", undefined],
+    ["javascript:alert(1)", undefined],
+    ["bukan alamat", undefined],
+    [null, undefined],
+  ];
+  const api = createCmsRepositories(() => "http://localhost:3000/api/v1/public/cms", async () => Response.json({
+    items: photos.map(([photoUrl], i) => ({ slug: `sr-${i}`, name: "Alya", role: "Anggota", buildingSlug: "gedung-a", buildingName: "Gedung A", periodLabel: "SR 14", photoUrl })),
+  }));
+  expect((await api.seniorResidents.list()).map((sr) => sr.photoUrl)).toEqual(photos.map(([, expected]) => expected));
 });
 
 test("structured pages & photo tour repositories return undefined on 404 and throw CmsSourceError on 503", async () => {

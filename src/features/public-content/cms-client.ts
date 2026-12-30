@@ -159,7 +159,18 @@ function parseBuilding(value: unknown): BuildingDto {
   };
 }
 
-function parseResident(value: unknown): PublicSeniorResident {
+// Foto yang alamatnya tidak sah cukup kembali ke inisial, tidak menggagalkan daftar.
+// Alamat dari server CMS sendiri diterima walau http, supaya bisa dicoba secara lokal.
+function residentPhoto(value: unknown, baseUrl: string | undefined) {
+  if (typeof value !== "string") return undefined;
+  try {
+    return baseUrl && new URL(value).origin === new URL(baseUrl).origin ? value : httpsUrl(value);
+  } catch {
+    return undefined;
+  }
+}
+
+function parseResident(value: unknown, baseUrl: string | undefined): PublicSeniorResident {
   const input = record(value);
   return {
     slug: slugField(input.slug),
@@ -168,6 +179,7 @@ function parseResident(value: unknown): PublicSeniorResident {
     buildingSlug: slugField(input.buildingSlug),
     buildingName: text(input.buildingName),
     periodLabel: text(input.periodLabel),
+    photoUrl: residentPhoto(input.photoUrl, baseUrl),
   };
 }
 
@@ -366,7 +378,7 @@ export function createCmsRepositories(
           const query = buildingSlug ? new URLSearchParams({ building: buildingSlug }) : undefined;
           const payload = record(await request("senior-residents", query));
           if (!Array.isArray(payload.items)) return invalid();
-          return payload.items.map(parseResident);
+          return payload.items.map((item) => parseResident(item, getBaseUrl()));
         } catch (error) {
           if (error instanceof CmsSourceError) throw error;
           return invalid();

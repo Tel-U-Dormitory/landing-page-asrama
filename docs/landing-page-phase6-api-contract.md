@@ -24,7 +24,7 @@ Source frontend berada di repository mandiri landing-page-asrama; backend berada
 | --- | --- | --- |
 | Beranda dan /events | slug, title, summary, startsAt | features/events/model.ts; EventCard; app/(public-site)/page.tsx |
 | /events/[slug] | field kartu + description plain text | app/(public-content)/events/[slug]/page.tsx |
-| /senior-resident | enam field publik; filter gedung | features/senior-residents/model.ts; resident-card.tsx |
+| /senior-resident | tujuh field publik, termasuk foto; filter gedung | features/senior-residents/model.ts; resident-card.tsx |
 | /asrama building explorer | slug, name, campusCode, officialName, group; urutan | features/site-content/buildings.ts; building-explorer.tsx |
 | /asrama | dormLife dan srOrganization: intro, items title/text | features/site-content/content.ts |
 | /senior-resident | srRoles: intro, items title/text | features/site-content/content.ts |
@@ -126,12 +126,14 @@ GET /api/public/senior-residents?building=gedung-1
     "role": "Senior Resident",
     "buildingSlug": "gedung-1",
     "buildingName": "Gedung 1",
-    "periodLabel": "2026/2027"
+    "periodLabel": "2026/2027",
+    "photoUrl": "https://resora.example/api/v1/public/cms/senior-residents/test-profil-sr/photo/9f8e7d6c5b4a"
   }]
 }
 ```
 
-Tepat enam field, semua string nonblank. Building filter menggunakan slug yang sama dengan
+Tepat tujuh field. `photoUrl` null bila SR belum punya foto; alamatnya berganti saat fotonya diganti.
+Field lain string nonblank. Foto yang tidak sah atau gagal dimuat kembali ke inisial. Building filter menggunakan slug yang sama dengan
 katalog; gedung valid tanpa profil dan slug gedung tidak ditemukan menghasilkan items kosong.
 Filter malformed → 400. Tidak ada endpoint detail profil karena frontend tidak memerlukannya.
 List kecil belum memerlukan pagination. Urutan: urutan gedung katalog, name ASC dengan
@@ -139,8 +141,8 @@ kolasi Indonesia, slug ASC untuk tie-break. Seluruh filter diterapkan di backend
 
 Baseline roadmap 9 Desember 2026: semua SR aktif dalam roster periode berjalan tampil
 otomatis melalui public interface Identity, tanpa profil duplikat atau approval/toggle
-individual. Public allowlist tetap tepat enam field; NIM, email, telepon, user ID, room,
-status akun, password flags, foto dan audit tidak masuk DTO. Backend menetapkan sumber
+individual. Public allowlist tepat tujuh field; NIM, email, telepon, user ID, room,
+status akun, password flags, kunci berkas foto dan audit tidak masuk DTO. Backend menetapkan sumber
 role/periodLabel dan public slug yang stabil. Gunakan kalender periode resmi backend
 (tanggal inklusif Asia/Jakarta), bukan Date+24 jam pada mapper fixture. Overlap periode
 masih memerlukan desain P01; frontend tidak memilih periode aktif dari data privat.
