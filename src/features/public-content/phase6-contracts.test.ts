@@ -91,14 +91,15 @@ test("event wire nulls and discriminated media fit contract and private fields a
   expect(JSON.stringify(toPublicEventDetail(event))).not.toContain("PRIVATE");
 });
 
-test("SR mapping retains exactly the six public fields even with unexpected account data", () => {
+test("SR mapping retains exactly the seven public fields even with unexpected account data", () => {
   const profile = {
     slug: "test-sr", name: "[TEST] Profil", role: "Senior Resident",
     buildingSlug: "gedung-1", buildingName: "Gedung 1", periodLabel: "2026/2027",
+    photoUrl: "https://resora.example/sr/test-sr/photo/a",
     nim: "PRIVATE", email: "PRIVATE", phone: "PRIVATE", userId: "PRIVATE",
   };
   const result = toPublicResident(profile);
-  expect(Object.keys(result).sort()).toEqual(["slug", "name", "role", "buildingSlug", "buildingName", "periodLabel"].sort());
+  expect(Object.keys(result).sort()).toEqual(["slug", "name", "role", "buildingSlug", "buildingName", "periodLabel", "photoUrl"].sort());
   expect(JSON.stringify(result)).not.toContain("PRIVATE");
 });
 

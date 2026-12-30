@@ -4,11 +4,12 @@ Serah terima antarsesi. **Baca ini dulu, perbarui sebelum selesai.** Tulis kondi
 
 ## Sekarang
 
-Diperbarui: 29 Desember 2026
+Diperbarui: 30 Desember 2026
 
 - Form pengaduan sudah tersambung ke RESORA dan ada di `dev`; menunya tersembunyi sampai dikonfigurasi dan disorot sebagai kartu ajakan di dalam menu.
 - reCAPTCHA v2 dan batas per IP pengaduan sudah masuk `dev`; gerbang pertama masuk tetap bawaan mati. Belum diuji dengan kunci asli, HP asli, atau RESORA staging.
 - Cabang `feat/aspirasi`, belum di-commit: kotak aspirasi tanpa nama, kartu menu kedua, tombol WhatsApp pengaduan, dan unggah bukti foto/video. Mesin reCAPTCHA dipakai bersama dengan cookie dan jatah terpisah. Foto dikompres seperti CMS; video multipart bisa dilanjutkan dengan metadata privat dinonaktifkan. Rincian: [aspirasi](docs/laporan-aspirasi-2026-12-29.md), [bukti video](docs/laporan-bukti-video-2026-12-29.md).
+- Foto profil SR (cabang `feat/foto-profil-sr`): kartu SR menampilkan `photoUrl` dari API; tanpa foto tetap inisial. Dicoba di browser dengan RESORA lokal dan penyimpanan tiruan. RESORA versi ini perlu dipasang lebih dulu supaya fotonya muncul.
 - Dicoba di komputer ini dengan database sekali pakai dan penyimpanan tiruan: kirim dari situs (375px) sampai terbaca di dashboard SR. Belum dicoba dengan R2 asli, HP asli, atau RESORA produksi.
 - `dev` belum siap di-merge ke `main`, lihat [laporan QA](docs/laporan-qa-2026-12-26.md). Temuan selain pengaduan belum dikerjakan.
 - Cabang `qa/simulasi-1-tahun-dev` (dokumen dan tes QA) sudah di-commit, belum di-push. `testing/simulasi-1-tahun` belum digabung.

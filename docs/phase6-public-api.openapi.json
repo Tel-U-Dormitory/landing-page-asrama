@@ -406,7 +406,7 @@
 				"operationId": "listPublicSeniorResidents",
 				"tags": ["Directory (Operational)"],
 				"summary": "List all active Senior Residents in the current authoritative period.",
-				"description": "Operational endpoint (P03). Automatically sourced via Identity public interface from the authoritative current period (Asia/Jakarta inclusive calendar date). Excludes inactive accounts, inactive buildings/positions/departments, and previous-period members. Exposes exactly six allowlisted fields; never exposes NIM, email, phone, room, userId, attendance, evaluations, or auth state. Ordered by catalog building sortOrder ASC, name ASC (Indonesian collation), slug ASC.",
+				"description": "Operational endpoint (P03). Automatically sourced via Identity public interface from the authoritative current period (Asia/Jakarta inclusive calendar date). Excludes inactive accounts, inactive buildings/positions/departments, and previous-period members. Exposes exactly seven allowlisted fields; photoUrl serves the profile photo the SR currently uses (JPG, PNG, or WebP, at most 120 KB, cacheable for 5 minutes, 404 once replaced or no longer listed) and is null without a photo; never exposes NIM, email, phone, room, userId, attendance, evaluations, or auth state. Ordered by catalog building sortOrder ASC, name ASC (Indonesian collation), slug ASC.",
 				"x-implementation-status": "operational",
 				"x-target-phase": "implemented",
 				"security": [],
@@ -442,7 +442,8 @@
 											"role": "Senior Resident",
 											"buildingSlug": "gedung-1",
 											"buildingName": "Gedung 1",
-											"periodLabel": "2026/2027"
+											"periodLabel": "2026/2027",
+											"photoUrl": "https://resora.example/api/v1/public/cms/senior-residents/budi-santoso/photo/9f8e7d6c5b4a"
 										}
 									]
 								}
@@ -1099,7 +1100,8 @@
 					"role",
 					"buildingSlug",
 					"buildingName",
-					"periodLabel"
+					"periodLabel",
+					"photoUrl"
 				],
 				"properties": {
 					"slug": { "$ref": "#/components/schemas/PublicSlug" },
@@ -1111,7 +1113,13 @@
 						"minLength": 1,
 						"pattern": "\\S"
 					},
-					"periodLabel": { "type": "string", "minLength": 1, "pattern": "\\S" }
+					"periodLabel": { "type": "string", "minLength": 1, "pattern": "\\S" },
+					"photoUrl": {
+						"anyOf": [
+							{ "$ref": "#/components/schemas/PublicHttpsUrl" },
+							{ "type": "null" }
+						]
+					}
 				}
 			},
 			"SeniorResidentList": {
