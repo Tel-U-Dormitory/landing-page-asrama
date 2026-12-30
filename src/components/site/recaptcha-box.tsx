@@ -52,7 +52,7 @@ export function RecaptchaBox({ siteKey, onToken, onError, className, ref }: {
   return (
     <>
       <div ref={box} className={className} />
-      <Script src="https://www.google.com/recaptcha/api.js?render=explicit&hl=id" strategy="afterInteractive" onReady={() => setLoaded(true)} />
+      <Script src="https://www.google.com/recaptcha/api.js?render=explicit&hl=id" strategy="afterInteractive" onReady={() => setLoaded(true)} onError={() => handlers.current.onError()} />
     </>
   );
 }

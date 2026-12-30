@@ -7,6 +7,7 @@ import { PageTransition } from "@/components/site/page-transition";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
 import { SiteHeader } from "@/components/site/site-header";
 import { navItems } from "@/components/site/nav";
+import { aspirationEnabled } from "@/features/aspirations/config";
 import { reportConfig } from "@/features/reports/config";
 import { loadPhotoTour } from "@/features/public-content/source.server";
 import { publicSiteUrl } from "@/features/site-content/site-url";
@@ -44,7 +45,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 export default async function RootLayout({ children }: { children: ReactNode }) {
   await connection();
   const tour = await loadPhotoTour();
-  const nav = navItems(Boolean(reportConfig()));
+  const nav = navItems(Boolean(reportConfig()), aspirationEnabled());
   return (
     <html lang="id" className={`${sans.variable} ${display.variable}`} data-scroll-behavior="smooth" data-tone="dark">
       <body>

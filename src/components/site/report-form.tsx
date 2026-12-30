@@ -1,8 +1,12 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { sendReport, startUploads, verifyReportHuman } from "@/features/reports/actions";
+import { completeUpload, resumeUpload, sendReport, startUploads, verifyReportHuman } from "@/features/reports/actions";
 import { RecaptchaBox, type RecaptchaHandle } from "./recaptcha-box";
+import { EmergencyContact } from "./emergency-contact";
+import { FormIcon } from "./form-icon";
+import { EVIDENCE_ACCEPT, isVideo, prepareEvidence, validateEvidence } from "@/features/reports/evidence";
+import { startUploadBatch, uploadEvidence, type UploadState } from "@/features/reports/evidence-upload";
 import styles from "./site.module.css";
 
 const categories = [
@@ -12,16 +16,14 @@ const categories = [
   ["DISCRIMINATION", "Diskriminasi"],
 ] as const;
 
-const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_PHOTOS = 5;
-const MAX_BYTES = 10 * 1024 * 1024;
-
 const messages: Record<string, string> = {
   INVALID_REPORT: "Ada isian yang belum pas. Periksa lagi, ya.",
-  UPLOAD_EXPIRED: "Unggahan fotonya kedaluwarsa. Tekan Kirim sekali lagi.",
+  UNAUTHORIZED: "Laporan belum bisa dikirim. Isianmu masih ada; coba lagi nanti, atau hubungi kontak di atas.",
+  UPLOAD_EXPIRED: "Sesi unggahan kedaluwarsa. Tekan Unggah ulang pada bukti, lalu kirim lagi. Isianmu masih ada.",
+  UPLOAD_INCOMPLETE: "Video belum lengkap. Tekan Lanjutkan unggahan, ya.",
   IDEMPOTENCY_CONFLICT: "Laporan sebelumnya sudah tersimpan. Muat ulang halaman untuk membuat laporan baru.",
-  EVIDENCE_TOO_LARGE: "Ukuran tiap foto maksimal 10 MB.",
-  EVIDENCE_TYPE_UNSUPPORTED: "Foto harus JPEG, PNG, atau WebP.",
+  EVIDENCE_TOO_LARGE: "Foto maksimal 10 MB setelah diproses; video maksimal 100 MB dan 5 menit.",
+  EVIDENCE_TYPE_UNSUPPORTED: "Bukti belum bisa diterima. Pakai foto JPEG, PNG, WebP atau video MP4, MOV yang bersih dari metadata lokasi.",
   HUMAN_REQUIRED: "Verifikasinya sudah kedaluwarsa. Centang lagi kotak \"Saya bukan robot\", lalu kirim.",
   HUMAN_FAILED: "Verifikasi belum berhasil. Centang lagi kotak \"Saya bukan robot\", lalu kirim.",
 };
@@ -37,6 +39,9 @@ function limitMessage(code: string, retryAfter: number | undefined, emergencyCon
 }
 
 type Failure = { code: string; retryAfter?: number };
+type EvidenceItem = { id: string; name: string; video: boolean; size: number; percent: number;
+  status: "ready" | "preparing" | "uploading" | "checking" | "done" | "failed"; error?: string; retryable?: boolean; restart?: boolean };
+const statusText = { ready: "Siap diunggah", preparing: "Menyiapkan berkas...", uploading: "Mengunggah", checking: "Memeriksa video...", done: "Selesai", failed: "Unggahan terhenti" };
 
 // Form yang panjang diganti pesan pendek, jadi fokus dipindah supaya kodenya terlihat.
 const reveal = (node: HTMLElement | null) => node?.focus();
@@ -51,66 +56,143 @@ export function ReportForm({ buildings, formKey, siteKey, emergencyContact }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [code, setCode] = useState("");
-  const [photos, setPhotos] = useState<File[]>([]);
-  // Kirim ulang foto yang sama memakai unggahan yang sama, jadi tidak membuat laporan ganda.
-  const uploaded = useRef<{ photos: File[]; ids: string[] } | null>(null);
+  const [evidence, setEvidence] = useState<EvidenceItem[]>([]);
+  const sources = useRef(new Map<string, { file: File; state?: UploadState }>());
+  const working = useRef(false);
+  function patch(id: string, value: Partial<EvidenceItem>) {
+    setEvidence((items) => items.map((item) => item.id === id ? { ...item, ...value } : item));
+  }
+  function choose(files: File[], replace?: string) {
+    const remaining = evidence.filter((item) => item.id !== replace);
+    const allFiles = remaining.map((item) => sources.current.get(item.id)!.file).concat(files);
+    const problem = validateEvidence(allFiles);
+    if (problem) { setError(problem); return; }
+    if (replace) sources.current.delete(replace);
+    const added = files.map((file) => {
+      const id = crypto.randomUUID(); sources.current.set(id, { file });
+      return { id, name: file.name, video: isVideo(file), size: file.size, percent: 0, status: "ready" as const };
+    });
+    setEvidence([...remaining, ...added]); setError("");
+  }
+  function failureMessage(reason: unknown) {
+    if (reason instanceof Error) return reason.message;
+    const failure = reason && typeof reason === "object" && "code" in reason ? reason as Failure : { code: "" };
+    return failure.code === "SITE_RATE_LIMITED" || failure.code === "RATE_LIMITED"
+      ? limitMessage(failure.code, failure.retryAfter, emergencyContact) : messages[failure.code] || fallback;
+  }
+  function handleFailure(reason: unknown) {
+    const failure = reason && typeof reason === "object" && "code" in reason ? reason as Failure : { code: "" };
+    if (failure.code === "HUMAN_REQUIRED" || failure.code === "HUMAN_FAILED") {
+      verifiedRef.current = false; setVerified(false); setToken(null); captcha.current?.reset();
+    }
+    setError(failureMessage(reason));
+  }
   // Token dicentang pelapor, lalu ditukar sekali dengan cookie untuk isian ini.
   const [token, setToken] = useState<string | null>(null);
   const [verified, setVerified] = useState(false);
+  const verifiedRef = useRef(false);
   const captcha = useRef<RecaptchaHandle>(null);
   const needsCheck = Boolean(siteKey) && !verified;
 
   async function verify() {
-    if (!needsCheck) return;
+    if (!siteKey || verifiedRef.current) return;
     const result = await verifyReportHuman(token ?? "", formKey);
     if (!result.ok) throw result;
-    setVerified(true);
+    verifiedRef.current = true; setVerified(true);
   }
 
-  async function upload() {
-    if (!photos.length) return [];
-    if (uploaded.current?.photos === photos) return uploaded.current.ids;
-    const result = await startUploads(photos.map((file) => ({ contentType: file.type, size: file.size })), formKey);
-    if (!result.ok) throw result;
-    await Promise.all(result.data.uploads.map(async (target, index) => {
-      const response = await fetch(target.url, { method: target.method, headers: target.headers, body: photos[index] });
-      if (!response.ok) throw "UPLOAD_FAILED";
-    }));
-    const ids = result.data.uploads.map((target) => target.uploadId);
-    uploaded.current = { photos, ids };
-    return ids;
+  async function prepareOne(id: string) {
+    const source = sources.current.get(id)!;
+    if (source.state) return;
+    try {
+      patch(id, { status: "preparing", error: undefined });
+      const blob = await prepareEvidence(source.file);
+      source.state = { blob };
+      patch(id, { size: blob.size });
+    } catch (reason) {
+      patch(id, { status: "failed", error: failureMessage(reason), retryable: false, restart: false });
+      throw reason;
+    }
   }
 
+  async function uploadOne(id: string): Promise<string> {
+    const source = sources.current.get(id)!;
+    if (source.state?.done && source.state.target) return source.state.target.uploadId;
+    try {
+      await prepareOne(id);
+      await verify();
+      const uploadId = await uploadEvidence(source.state!, {
+        start: async (blob) => {
+          const result = await startUploads([{ contentType: blob.type, size: blob.size }], formKey);
+          if (!result.ok) throw result;
+          const target = result.data.uploads?.[0];
+          if (!target || (isVideo(source.file) ? target.mode !== "MULTIPART" : target.mode !== "SINGLE")) throw new Error("Sesi unggah tidak sesuai. Coba lagi nanti.");
+          return target;
+        },
+        parts: async (uploadId) => {
+          const result = await resumeUpload(uploadId, formKey);
+          if (!result.ok) throw result;
+          return result.data.parts;
+        },
+        complete: async (uploadId) => {
+          const result = await completeUpload(uploadId, formKey);
+          if (!result.ok) throw result;
+          if (result.data.completed !== true) throw new Error("Video belum selesai diperiksa. Tekan Lanjutkan unggahan.");
+        },
+      }, ({ percent, phase }) => patch(id, { percent, status: phase, error: undefined, restart: false }));
+      return uploadId;
+    } catch (reason) {
+      const expired = Boolean(reason && typeof reason === "object" && "code" in reason && reason.code === "UPLOAD_EXPIRED");
+      if (expired && source.state) { source.state.target = undefined; source.state.done = false; source.state.fresh = false; }
+      patch(id, { status: "failed", error: failureMessage(reason), retryable: Boolean(source.state), restart: expired });
+      throw reason;
+    }
+  }
+  async function resume(id: string) {
+    if (working.current) return;
+    working.current = true; setBusy(true); setError("");
+    try { await uploadOne(id); } catch (reason) { handleFailure(reason); }
+    finally { working.current = false; setBusy(false); }
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (working.current) return;
     const data = new FormData(event.currentTarget);
     const text = (name: string) => String(data.get(name) ?? "");
-    setBusy(true);
-    setError("");
+    working.current = true; setBusy(true); setError("");
     try {
+      // Kompresi/penyiapan berkas berurutan agar tidak menumpuk bitmap di memori HP.
+      for (const item of evidence) await prepareOne(item.id);
       await verify();
-      const uploadIds = await upload();
+      if (evidence.length) {
+        await startUploadBatch(
+          evidence.map((item) => ({ video: item.video, state: sources.current.get(item.id)!.state! })),
+          async (files) => {
+            const result = await startUploads(files, formKey);
+            if (!result.ok) throw result;
+            return result.data.uploads ?? [];
+          },
+        );
+      }
+      const uploadIds: string[] = [];
+      for (const item of evidence) uploadIds.push(await uploadOne(item.id));
       const result = await sendReport({
         name: text("nama"), studentId: text("nim"), buildingSlug: text("gedung"),
         category: text("kategori"), description: text("cerita"), uploadIds, consent: data.has("setuju"),
       }, formKey);
-      if (!result.ok) throw result;
-      setCode(result.data.referenceCode);
-    } catch (reason) {
-      const failure: Failure = typeof reason === "string" ? { code: reason }
-        : reason && typeof reason === "object" && "code" in reason ? reason as Failure : { code: "" };
-      if (failure.code === "UPLOAD_EXPIRED") uploaded.current = null;
-      // Verifikasi ditolak atau kedaluwarsa: kotaknya dikosongkan supaya dicentang ulang.
-      if (failure.code === "HUMAN_REQUIRED" || failure.code === "HUMAN_FAILED") {
-        setVerified(false);
-        captcha.current?.reset();
+      if (!result.ok) {
+        if (result.code === "UPLOAD_EXPIRED") {
+          for (const item of evidence) {
+            const state = sources.current.get(item.id)?.state;
+            if (state) { state.done = false; state.target = undefined; state.fresh = false; }
+            patch(item.id, { status: "failed", restart: true, retryable: Boolean(state), percent: 0, error: messages.UPLOAD_EXPIRED });
+          }
+        }
+        throw result;
       }
-      setError(failure.code === "SITE_RATE_LIMITED" || failure.code === "RATE_LIMITED"
-        ? limitMessage(failure.code, failure.retryAfter, emergencyContact)
-        : messages[failure.code] || fallback);
-    } finally {
-      setBusy(false);
-    }
+      setCode(result.data.referenceCode);
+    } catch (reason) { handleFailure(reason); }
+    finally { working.current = false; setBusy(false); }
   }
 
   if (code) {
@@ -152,24 +234,37 @@ export function ReportForm({ buildings, formKey, siteKey, emergencyContact }: {
           <span>Ceritakan isunya</span>
           <textarea name="cerita" rows={5} placeholder="Apa yang terjadi, kapan, dan di mana?" required minLength={20} maxLength={5000} />
         </label>
-        <label className={`${styles.reportField} ${styles.reportWide}`}>
-          <span>Bukti foto (opsional, maksimal {MAX_PHOTOS})</span>
-          <span className={styles.reportUpload}>
-            {photos.length ? photos.map((file) => file.name).join(", ") : "Unggah foto, maksimal 10 MB per foto"}
-            <input
-              type="file" name="bukti" accept={PHOTO_TYPES.join(",")} multiple
-              onChange={(event) => {
-                const files = [...(event.target.files ?? [])];
-                const problem = files.length > MAX_PHOTOS ? `Pilih maksimal ${MAX_PHOTOS} foto.`
-                  : files.some((file) => !PHOTO_TYPES.includes(file.type)) ? messages.EVIDENCE_TYPE_UNSUPPORTED
-                  : files.some((file) => file.size > MAX_BYTES) ? messages.EVIDENCE_TOO_LARGE : "";
-                if (problem) event.target.value = "";
-                setPhotos(problem ? [] : files);
-                setError(problem ?? "");
-              }}
-            />
-          </span>
-        </label>
+        <div className={styles.reportWide}>
+          <label className={styles.reportField}>
+            <span>Bukti foto atau video (opsional)</span>
+            <span className={styles.reportUpload}>
+              <FormIcon name="upload" />
+              <span>{evidence.length ? `${evidence.length} berkas dipilih. Tambah bukti` : "Pilih foto atau video bukti"}</span>
+              <span className={styles.uploadDetail}>Maksimal 5 berkas, termasuk paling banyak 1 video.</span>
+              <input type="file" name="bukti" accept={EVIDENCE_ACCEPT} multiple aria-describedby="bukti-aturan"
+                onChange={(event) => { const files = [...(event.target.files ?? [])]; if (files.length) choose(files); event.target.value = ""; }} />
+            </span>
+          </label>
+          <p id="bukti-aturan" className={styles.fieldHint}>Foto JPEG, PNG, WebP: masukan maksimal 25 MB, hasil maksimal 10 MB. Foto diperkecil otomatis bila memungkinkan. Video MP4, MOV: maksimal 100 MB dan 5 menit.</p>
+          {evidence.length > 0 && <ul className={styles.evidenceList} aria-label="Bukti yang dipilih">
+            {evidence.map((item) => <li key={item.id}>
+              <div className={styles.evidenceHeading}>
+                <strong>{item.name}</strong>
+                <span>{item.video ? "Video" : "Foto"} · {(item.size / 1024 / 1024).toLocaleString("id-ID", { maximumFractionDigits: 1 })} MB</span>
+              </div>
+              <p role="status">{statusText[item.status]}{["uploading", "checking", "done", "failed"].includes(item.status) ? ` · ${item.percent}%` : ""}</p>
+              {["uploading", "checking", "done", "failed"].includes(item.status) && <progress value={item.percent} max={100} aria-label={`Progres ${item.name}`} />}
+              {item.error && <p className={styles.fieldError}>{item.error}</p>}
+              <div className={styles.evidenceActions}>
+                {item.status === "failed" && item.retryable && <button type="button" onClick={() => resume(item.id)}>{item.restart ? "Unggah ulang" : "Lanjutkan unggahan"}</button>}
+                <label className={styles.evidenceReplace}>Ganti<span className={styles.visuallyHidden}> {item.name}</span>
+                  <input type="file" accept={EVIDENCE_ACCEPT} onChange={(event) => { const file = event.target.files?.[0]; if (file) choose([file], item.id); event.target.value = ""; }} />
+                </label>
+                <button type="button" onClick={() => { sources.current.delete(item.id); setEvidence((items) => items.filter(({ id }) => id !== item.id)); setError(""); }}>Hapus<span className={styles.visuallyHidden}> {item.name}</span></button>
+              </div>
+            </li>)}
+          </ul>}
+        </div>
         <label className={`${styles.reportConsent} ${styles.reportWide}`}>
           <input type="checkbox" name="setuju" required />
           <span>Saya setuju data di atas dibaca Senior Resident aktif untuk menindaklanjuti laporan ini.</span>
@@ -184,6 +279,7 @@ export function ReportForm({ buildings, formKey, siteKey, emergencyContact }: {
           />
         )}
         <p className={`${styles.reportError} ${styles.reportWide}`} role="alert">{error}</p>
+        {error && <div className={styles.reportWide}><EmergencyContact contact={emergencyContact} /></div>}
         <button type="submit" className={`${styles.btn3d} ${styles.btn3dRed} ${styles.reportWide}`} disabled={needsCheck && !token}>
           {busy ? "Mengirim..." : "Kirim laporan"}
         </button>

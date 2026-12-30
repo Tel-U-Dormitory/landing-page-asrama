@@ -5,13 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import logo from "@/assets/telkom-dorm.png";
-import { isActive, reportHref, splitReport } from "./nav";
+import { aspirationHref, isActive, reportHref, splitActions } from "./nav";
+import { FormIcon } from "./form-icon";
 import styles from "./site.module.css";
 
 export function SiteHeader({ nav }: { nav: readonly { href: string; label: string }[] }) {
   const pathname = usePathname();
   // Pengaduan disorot terpisah, jadi tidak tampil dua kali di menu.
-  const { reports, items } = splitReport(nav);
+  const { reports, aspirations, items } = splitActions(nav);
   const reportCurrent = isActive(pathname, reportHref) ? "page" : undefined;
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -101,6 +102,7 @@ export function SiteHeader({ nav }: { nav: readonly { href: string; label: strin
             </ul>
           </nav>
           <div className={styles.menuBottom}>
+            <div className={styles.menuActions}>
             {reports && (
               <Link href={reportHref} prefetch={false} className={styles.menuReport} aria-current={reportCurrent} onClick={() => setOpen(false)}>
                 <span className={styles.menuReportIcon} aria-hidden="true">
@@ -122,6 +124,21 @@ export function SiteHeader({ nav }: { nav: readonly { href: string; label: strin
                 </span>
               </Link>
             )}
+            {aspirations && (
+              <Link href={aspirationHref} prefetch={false} className={`${styles.menuReport} ${styles.menuAspiration}`} aria-current={isActive(pathname, aspirationHref) ? "page" : undefined} onClick={() => setOpen(false)}>
+                <span className={styles.menuReportIcon}><FormIcon name="message" /></span>
+                <span className={styles.menuReportText}>
+                  <span className={styles.menuReportAsk}>Punya saran untuk asrama?</span>
+                  <span className={styles.menuReportCta}>Kirim aspirasi</span>
+                </span>
+                <span className={styles.menuReportGo} aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </span>
+              </Link>
+            )}
+            </div>
             <p className={styles.menuFoot}>
               <strong>Telkom University Dormitory</strong>
               Asrama Putra dan Putri Telkom University
