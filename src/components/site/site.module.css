@@ -288,3 +288,50 @@
 .evidenceReplace input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .evidenceReplace:focus-within { outline: 3px solid var(--red); outline-offset: 3px; }
 .evidenceActions :is(button, label):hover { background: var(--cream); }
+
+/* Sorotan: carousel melengkung selebar layar; kartu Dorm Champion di bawahnya. */
+.hlSection { padding-block: clamp(1.5rem, 4vw, 3rem); }
+.hlSection .sectionHead { margin-bottom: .25rem; }
+.hlNav { display: flex; gap: .6rem; }
+.hlNav button { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 .2rem 0 var(--red-deep); cursor: pointer; transition: transform .18s var(--ease), opacity .2s; }
+.hlNav button:active { transform: translateY(.15rem); box-shadow: 0 .04rem 0 var(--red-deep); }
+.hlNav button:disabled { opacity: .35; cursor: default; }
+.hlNav button:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.hlTrack { --card: clamp(14.5rem, 21vw, 18.5rem); --tilt: 11; --grow: .045; --persp: 1100; position: relative; list-style: none; margin: 0; display: flex; gap: clamp(.75rem, 1.6vw, 1.25rem); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 4.5rem calc(50% - var(--card) / 2) 3.75rem; scrollbar-width: none; }
+.hlTrack::-webkit-scrollbar { display: none; }
+/* Berputar tanpa ujung: posisi selalu di set tengah, jadi tidak perlu ruang kosong di ujung; sebelum JS jalan pun kiri-kanan sudah terisi. */
+.hlLoop { padding-inline: 0; }
+.hlCard { position: relative; flex: 0 0 var(--card); scroll-snap-align: center; transform: translateX(var(--x, 0px)) perspective(calc(var(--persp) * 1px)) rotateY(var(--r, 0deg)) scale(var(--s, 1)); transform-origin: 50% 50%; will-change: transform; }
+.hlLink { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; transition: transform .25s var(--ease); overflow: hidden; border-radius: var(--radius); background: #fff; color: var(--ink); text-decoration: none; box-shadow: var(--shadow-sm); }
+.hlLink:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+/* Angkat saat hover (desktop, dipasang JS lewat data-lift): hanya isi kartu yang naik, <li> sebagai area hover tetap. Bayangan dalam muncul lewat opacity. */
+.hlCard::before { content: ""; position: absolute; inset: 0; border-radius: var(--radius); box-shadow: 0 1.6rem 2.8rem rgb(43 6 12 / .24), 0 .5rem 1rem rgb(43 6 12 / .1); opacity: 0; pointer-events: none; transition: opacity .25s var(--ease), transform .25s var(--ease); }
+.hlCard[data-lift] .hlLink, .hlCard[data-lift]::before { transform: translateY(-12px) scale(1.03); }
+.hlCard[data-lift]::before { opacity: 1; }
+/* Saat pindah diam-diam ke salinan, angkat dipindah tanpa transisi. */
+.hlCard[data-instant] .hlLink, .hlCard[data-instant]::before { transition: none; }
+/* Titik penanda di bawah carousel: tombol 24px supaya mudah disentuh, titiknya digambar ::before. Yang aktif lebih panjang dan merah penuh. */
+.hlDots { display: flex; justify-content: center; flex-wrap: wrap; gap: .2rem; margin: -1.25rem auto 1.75rem; padding-inline: 1rem; }
+.hlDots button { display: grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding: 0 .2rem; border: 0; border-radius: 999px; background: none; cursor: pointer; }
+.hlDots button::before { content: ""; width: .6rem; height: .6rem; border-radius: 999px; background: color-mix(in srgb, var(--red) 28%, transparent); transition: width .35s var(--ease), background-color .35s var(--ease); }
+.hlDots button:hover::before { background: color-mix(in srgb, var(--red) 55%, transparent); }
+.hlDots button[aria-current]::before { width: 1.75rem; background: var(--red); }
+.hlDots button:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.hlMedia { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; background: linear-gradient(160deg, var(--red), var(--red-deep)); }
+.hlMedia img { object-fit: cover; }
+.hlBadge { position: absolute; z-index: 1; top: .75rem; left: .75rem; padding: .3rem .7rem; border-radius: 999px; background: #fff; color: var(--ink); font-size: .78rem; font-weight: 800; }
+.hlPlayIcon { position: relative; z-index: 1; display: grid; place-items: center; width: 3.4rem; height: 3.4rem; padding-left: .2rem; border-radius: 50%; background: #fff; color: var(--red); box-shadow: 0 .25rem 0 #e7c6cb, 0 .8rem 1.4rem rgb(40 0 6 / .3); transition: transform .25s var(--ease-back); }
+.hlCaption { margin: .9rem 1.05rem 1.1rem; font-size: 1rem; font-weight: 800; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: calc(2 * 1.35em); }
+.hlSignup { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; padding: clamp(1.4rem, 3vw, 2.2rem); border-radius: var(--radius); background: var(--red); color: #fff; box-shadow: 0 .35rem 0 var(--red-deep), var(--shadow-md); }
+.hlSignup h3 { margin: .7rem 0 .4rem; font: 400 clamp(2rem, 4vw, 2.9rem) / 1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.hlSignup p { margin: 0; max-width: 40rem; line-height: 1.55; }
+.hlKicker { display: inline-block; padding: .3rem .75rem; border-radius: 999px; background: #fff; color: var(--red); font-size: .8rem; font-weight: 800; }
+.hlSignup .hlDeadline { margin-top: .8rem; font-weight: 800; }
+.hlSignupAction { display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; }
+.hlSignup .hlExternal { font-size: .85rem; opacity: .9; }
+@media (max-width: 47.99rem) { .hlTrack { --card: 70vw; --tilt: 6; --grow: .02; padding-block: 2.25rem 2.75rem; } }
+/* Perangkat sentuh tanpa hover: cekungan lebih kuat dan perspektif lebih dekat supaya sisi luar jelas lebih tinggi. */
+@media (hover: none) and (pointer: coarse) { .hlTrack { --tilt: 15; --grow: .05; --persp: 650; padding-block: 4rem 4.5rem; } }
+@media (min-width: 48rem) { .hlSignup { flex-direction: row; align-items: center; justify-content: space-between; } .hlSignupAction { flex-shrink: 0; align-items: center; text-align: center; } }
+@media (hover: hover) and (pointer: fine) { .hlLink:hover .hlPlayIcon { transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .hlTrack { --tilt: 0; --grow: 0; } .hlCard { transform: none; will-change: auto; } .hlLink, .hlCard::before { transition: none; } .hlCard[data-lift] .hlLink, .hlCard[data-lift]::before { transform: none; } .hlPlayIcon, .hlDots button::before { transition: none; } }

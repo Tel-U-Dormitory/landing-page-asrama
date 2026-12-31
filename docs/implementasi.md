@@ -1,6 +1,6 @@
 # Implementasi landing page asrama
 
-Diperbarui: 29 Desember 2026. Keadaan kode sekarang; riwayat ada di git.
+Diperbarui: 1 Januari 2027. Keadaan kode sekarang; riwayat ada di git.
 
 ## Susunan
 
@@ -11,7 +11,7 @@ Browser → Next.js (server) → RESORA /api/v1/public/cms → DB
 
 | Rute | Sumber |
 | --- | --- |
-| `/` | berita, kegiatan, pengumuman, halaman `asrama`, tur foto |
+| `/` | berita, kegiatan, pengumuman, halaman `asrama`, tur foto, Sorotan (dummy) |
 | `/berita`, `/berita/[slug]` | artikel; `?kategori=pengumuman` hanya daftar, tanpa detail |
 | `/events`, `/events/[slug]` | kegiatan beserta foto dan video |
 | `/prestasi` | prestasi, tanpa detail |
@@ -24,6 +24,7 @@ Browser → Next.js (server) → RESORA /api/v1/public/cms → DB
 
 - Akses CMS: `src/features/public-content/cms-client.ts` (validasi jawaban, tanpa cache, batas 5 detik), dipasok `source.server.ts`.
 - Beranda mengisolasi sumber yang gagal; halaman daftar memakai `error.tsx` dengan tombol coba lagi.
+- Sorotan (`src/features/highlights/`, `components/site/highlights.tsx`): sampai 7 postingan Instagram/TikTok dan satu kartu pendaftaran Dorm Champion, di atas Berita. API belum ada; terisi hanya bila `SOROTAN_DUMMY=true`, selain itu tersembunyi (aturannya: API belum ada atau gagal, section disembunyikan). Mulai 5 konten carousel berputar tanpa ujung lewat tombol, geser, trackpad, dan hover, tanpa putar otomatis: kartu disusun 5 set, yang asli di set tengah, dan setelah gerak berhenti posisi dipindah diam-diam ke set tengah (salinan `aria-hidden` dan `tabindex=-1`, tetap bisa diklik). Kurang dari 5: carousel biasa dengan ujung. Di bawahnya titik penanda per konten (yang aktif lebih panjang dan merah, ikut berubah saat digeser; klik untuk loncat lewat salinan terdekat; tombol 24px dengan label "Sorotan n dari 7"). Carousel cekung tanpa library (scroll-snap, tombol kiri/kanan; putaran, skala, dan geser tiap kartu dihitung dari posisi gulir supaya jarak terlihat sama). Desktop dengan mouse: kartu yang di-hover terangkat (naik 12px, skala 1.03, bayangan lewat opacity, 250 ms; area hover tetap), lalu setelah 250 ms kartu samping digeser ke tengah dalam 600 ms (animasi sendiri dengan cubic-bezier(0.22, 1, 0.36, 1), scroll-snap dimatikan selama animasi); selama bergeser hover lain diabaikan, sesudahnya terkunci sampai mouse bergerak. Roda, trackpad, atau sentuhan menghentikan animasi. Perangkat sentuh: cekungan dan perspektif lebih kuat, kartu 70vw. Kurangi gerakan mematikan miring dan geser-hover. Klik kartu membuka postingan asli di tab baru; tidak ada embed. URL postingan divalidasi (host resmi, bentuk postingan); tombol play untuk TikTok, Reel, dan IGTV. Dummy berisi 7 kartu, sama dengan batas jawaban API. Kartu pendaftaran tampil walau postingan kosong, bila link HTTPS sah dan `closesAt` (opsional) belum lewat; batas ditulis "Daftar sampai … WIB", tombol "Daftar <judul>" ke form eksternal di tab baru. Section disembunyikan hanya bila postingan dan pendaftaran dua-duanya tidak ada. Draf kontrak: [Sorotan](kontrak-api-sorotan.md).
 - Konfigurasi: `CMS_API_BASE_URL` dan `SITE_URL` (lihat `.env.example`). Port 3003.
 - Pengaduan aktif bila `REPORTS_SHARED_SECRET` dan `REPORTS_EMERGENCY_CONTACT` terisi (`src/features/reports/config.ts`). Alamat endpointnya diturunkan dari `CMS_API_BASE_URL` (`/cms` menjadi `/reports`).
 - Kontak pengaduan: `src/features/reports/whatsapp.ts` menormalkan nomor HP Indonesia (08, 62, +62, spasi/strip) untuk tombol WhatsApp. Kontak yang tidak jelas sebagai nomor HP tetap teks biasa. Nomor asli tetap terbaca; tombol juga ada pada galat form. Bukti foto JPEG/PNG/WebP serta video MP4/MOV mengikuti [kontrak pengaduan](kontrak-api-pengaduan.md).
@@ -43,6 +44,7 @@ Browser → Next.js (server) → RESORA /api/v1/public/cms → DB
 
 - [CMS inti](landing-page-api-contract.md), [Fase 6](landing-page-phase6-api-contract.md), [OpenAPI](phase6-public-api.openapi.json). Semua endpoint berprefix `/api/v1/public/cms`.
 - [Aspirasi](kontrak-api-aspirasi.md): RESORA harus dipasang lebih dahulu sebelum situs karena rahasia bersama langsung mengaktifkan rute ini.
+- [Sorotan](kontrak-api-sorotan.md): DRAF, belum disepakati RESORA.
 - [Pengaduan](kontrak-api-pengaduan.md) (`/api/v1/public/reports`) dan [rencana rilisnya](rencana-resora-pengaduan.md).
 
 ## Menguji
