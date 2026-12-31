@@ -14,9 +14,14 @@ Publik, tanpa autentikasi, mengikuti endpoint CMS lain (prefix `/api/v1/public/c
 
 Sorotan punya **7 slot** bernomor 1–7. Urutan tampil di situs mengikuti nomor slot.
 
-- **Boleh kosong.** Slot kosong tidak dikirim; `items` berisi 0–7 butir, hanya slot yang terisi.
+- **Selalu 7 slot terisi setelah Instagram tersambung.** Slot kosong hanya boleh selama akun Instagram belum tersambung, atau postingannya belum cukup untuk mengisi semua slot `AUTO`. Slot kosong tidak dikirim, jadi `items` berisi 0–7 butir hanya pada keadaan itu.
 - **Default otomatis (`AUTO`).** Slot yang tidak diatur editor diisi RESORA dari postingan terbaru akun Instagram asrama, urut dari yang paling baru ke slot terkecil yang memakai `AUTO`. Thumbnail diunduh dan disimpan di media publik RESORA, bukan hotlink CDN Instagram.
-- **Bisa diganti manual (`MANUAL`).** Editor bisa mengisi slot mana pun dengan URL postingan pilihan, menggantikan isi otomatis di slot itu, dan bisa mengembalikannya ke otomatis.
+- **Pengambilan Instagram gagal atau token kedaluwarsa: data terakhir tetap dipakai.** Slot `AUTO` terus menampilkan isi dan thumbnail terakhir yang berhasil diambil; tidak ada yang dikosongkan atau dihapus. Jawaban API tetap sukses (200), bukan galat. Isi baru menggantikannya hanya setelah pengambilan berikutnya berhasil dan tersimpan.
+- **Editor hanya mengganti, tidak menambah atau mengosongkan.** Jumlah slot tetap 7. Untuk tiap slot editor hanya bisa:
+  - mengganti isinya dengan URL postingan pilihan (`MANUAL`), atau
+  - mengembalikannya ke otomatis (`AUTO`).
+
+  Tidak ada aksi tambah slot, hapus slot, atau kosongkan slot.
 - **Tanpa dobel.** Satu postingan (URL yang sudah dinormalkan) paling banyak muncul di satu slot.
   - Editor menyimpan URL yang sudah dipakai slot `MANUAL` lain: ditolak dengan pesan yang jelas.
   - Postingan yang dipakai slot `MANUAL` dilewati pengisian otomatis; slot `AUTO` mengambil postingan terbaru berikutnya.
@@ -62,7 +67,7 @@ Sorotan punya **7 slot** bernomor 1–7. Urutan tampil di situs mengikuti nomor 
 }
 ```
 
-Contoh di atas: slot 2 dan 4–7 kosong, jadi tidak dikirim.
+Contoh di atas dipersingkat menjadi 2 butir. Setelah Instagram tersambung dan postingannya cukup, jawaban berisi 7 butir (slot 1–7).
 
 ### `items[]`
 
@@ -102,7 +107,7 @@ Perilaku situs:
 
 ## Jawaban kosong (200)
 
-Semua slot kosong dan pendaftaran tidak aktif. Section Sorotan disembunyikan; ini satu-satunya keadaan sukses yang menyembunyikannya.
+Semua slot kosong dan pendaftaran tidak aktif. Section Sorotan disembunyikan; ini satu-satunya keadaan sukses yang menyembunyikannya. Slot kosong semua hanya terjadi bila Instagram belum tersambung (atau belum ada postingan) dan tidak ada slot `MANUAL`.
 
 ```json
 {
