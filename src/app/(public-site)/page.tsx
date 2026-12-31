@@ -3,11 +3,14 @@ import type { CSSProperties } from "react";
 import contentStyles from "@/components/public-content/content.module.css";
 import { CardGrid, ContentDate, ContentImage, ImageSlot } from "@/components/public-content/ui";
 import { DetailLink } from "@/components/public-content/detail-link";
+import { HighlightsSection } from "@/components/site/highlights";
 import { HomeSection, SectionFeedback } from "@/components/site/home-section";
 import { InfoGrid } from "@/components/site/info-grid";
 import { HomeScenes } from "@/components/site/scenes";
 import styles from "@/components/site/site.module.css";
 import { EventCard } from "@/features/events/event-card";
+import { loadHighlights } from "@/features/highlights/source";
+import { hasHighlights } from "@/features/highlights/parse";
 import { NewsCard } from "@/features/news/news-card";
 import { toInfoItems } from "@/features/public-content/phase6-contracts";
 import { announcements, events, loadPhotoTour, news, pages } from "@/features/public-content/source.server";
@@ -21,7 +24,7 @@ const vars = (values: Record<string, string | number>) => values as CSSPropertie
 const failedMessage = "Konten belum dapat dimuat saat ini.";
 
 export default async function HomePage() {
-  const [eventList, newsList, announcementList, asramaPageResult, tour] = await Promise.all([
+  const [eventList, newsList, announcementList, asramaPageResult, tour, highlights] = await Promise.all([
     safeLoad(() => events.list({ pageSize: 3 })),
     safeLoad(async () => (await news.list({ pageSize: 4 })).items),
     safeLoad(async () => (await announcements.list({ pageSize: 3 })).items),
@@ -30,6 +33,7 @@ export default async function HomePage() {
       return page && page.slug === "asrama" ? page.sections : [];
     }),
     loadPhotoTour(),
+    loadHighlights(),
   ]);
 
   const featured = newsList.items.find((article) => article.thumbnail) ?? newsList.items[0];
@@ -44,7 +48,8 @@ export default async function HomePage() {
   const showNews = otherNews.length > 0 || newsList.failed;
   const showAnnouncements = announcementList.items.length > 0 || announcementList.failed;
   const showDormLife = Boolean(dormLifeSection) || asramaPageResult.failed;
-  const nothing = !showEvents && !featured && !showNews && !showAnnouncements && !showDormLife;
+  const showHighlights = hasHighlights(highlights);
+  const nothing = !showEvents && !featured && !showHighlights && !showNews && !showAnnouncements && !showDormLife;
 
   return (
     <main id="konten">
@@ -91,6 +96,8 @@ export default async function HomePage() {
             <CardGrid items={eventList.items.slice(0, 3)}>{(event, { lead }) => <EventCard event={event} lead={lead} />}</CardGrid>
           ) : <SectionFeedback message={failedMessage} />}
         </HomeSection>}
+
+        {showHighlights && <HighlightsSection items={highlights.items} registration={highlights.registration} />}
 
         {showNews && (
           <HomeSection id="berita" title="Berita dan dokumentasi" href="/berita">

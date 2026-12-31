@@ -4,11 +4,12 @@ Serah terima antarsesi. **Baca ini dulu, perbarui sebelum selesai.** Tulis kondi
 
 ## Sekarang
 
-Diperbarui: 30 Desember 2026
+Diperbarui: 1 Januari 2027
 
 - Form pengaduan sudah tersambung ke RESORA dan ada di `dev`; menunya tersembunyi sampai dikonfigurasi dan disorot sebagai kartu ajakan di dalam menu.
 - reCAPTCHA v2 dan batas per IP pengaduan sudah masuk `dev`; gerbang pertama masuk tetap bawaan mati. Belum diuji dengan kunci asli, HP asli, atau RESORA staging.
 - Cabang `feat/aspirasi`, belum di-commit: kotak aspirasi tanpa nama, kartu menu kedua, tombol WhatsApp pengaduan, dan unggah bukti foto/video. Mesin reCAPTCHA dipakai bersama dengan cookie dan jatah terpisah. Foto dikompres seperti CMS; video multipart bisa dilanjutkan dengan metadata privat dinonaktifkan. Rincian: [aspirasi](docs/laporan-aspirasi-2026-12-29.md), [bukti video](docs/laporan-bukti-video-2026-12-29.md).
+- Cabang `feat/sorotan`, belum di-commit: section Sorotan di beranda (carousel cekung IG/TikTok yang berputar tanpa ujung mulai 5 konten, maksimal 7, membuka postingan asli; kartu pendaftaran Dorm Champion di bawahnya yang tetap tampil walau postingan kosong dan hilang setelah `closesAt`) dengan data dummy di balik `SOROTAN_DUMMY=true`. API belum ada atau gagal: section disembunyikan. [Draf kontrak API](docs/kontrak-api-sorotan.md) (7 slot, isi otomatis dari Instagram atau manual) belum dibahas dengan RESORA.
 - Foto profil SR (cabang `feat/foto-profil-sr`): kartu SR menampilkan `photoUrl` dari API; tanpa foto tetap inisial. Dicoba di browser dengan RESORA lokal dan penyimpanan tiruan. RESORA versi ini perlu dipasang lebih dulu supaya fotonya muncul.
 - Dicoba di komputer ini dengan database sekali pakai dan penyimpanan tiruan: kirim dari situs (375px) sampai terbaca di dashboard SR. Belum dicoba dengan R2 asli, HP asli, atau RESORA produksi.
 - `dev` belum siap di-merge ke `main`, lihat [laporan QA](docs/laporan-qa-2026-12-26.md). Temuan selain pengaduan belum dikerjakan.
@@ -26,6 +27,7 @@ Tanyakan ke pemilik proyek, jangan dikarang.
 
 - Teks kontak darurat untuk halaman Pengaduan (wajib sebelum rilis 2).
 - Percobaan di `testing/simulasi-1-tahun` diambil sebagian atau tidak?
+- Sorotan: isi asli (postingan, link pendaftaran Dorm Champion).
 - Perlu tidak kalimat privasi tentang reCAPTCHA (data pengunjung ke Google) di halaman Pengaduan? Pemilik proyek sedang menanyakan; jangan ditambah dulu.
 
 ## Keputusan yang perlu diingat
