@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import type { Highlights } from "@/features/highlights/model";
 import type { Photo } from "@/features/site-content/story";
 import { createCmsRepositories } from "./cms-client";
 
@@ -14,6 +15,7 @@ export const {
   seniorResidents,
   pages,
   photoTour,
+  highlights,
 } = repositories;
 
 // Request-scoped cached loader so RootLayout, ContentPage, and page bodies share one
@@ -32,3 +34,12 @@ export const loadPhotoTour = cache(async (): Promise<{
     return { aerial: [], closeUps: [], failed: true };
   }
 });
+
+// Sorotan yang gagal dimuat disembunyikan, bukan diganti contoh. Galatnya sudah dicatat cms-client.
+export async function loadHighlights(): Promise<Highlights> {
+  try {
+    return await highlights.get();
+  } catch {
+    return { items: [], registration: null };
+  }
+}

@@ -1,4 +1,4 @@
-import { MAX_HIGHLIGHTS, type Highlight, type HighlightPlatform, type HighlightRegistration, type Highlights } from "./model";
+import { MAX_HIGHLIGHTS, REGISTRATION_GRACE_MS, type Highlight, type HighlightImage, type HighlightPlatform, type HighlightRegistration, type Highlights } from "./model";
 
 // Hanya URL postingan dari host resmi yang diterima, supaya kartu tidak bisa menautkan ke situs lain.
 const INSTAGRAM_HOSTS = ["instagram.com", "www.instagram.com"];
@@ -28,19 +28,19 @@ export function parsePost(platform: HighlightPlatform, value: string): { url: st
 
 const text = (value: unknown, max: number) => typeof value === "string" && value.trim() && value.trim().length <= max ? value.trim() : null;
 
-// Gambar pratinjau: path lokal situs atau HTTPS. Selain itu dibuang, kartu memakai latar polos.
-function image(value: unknown): Highlight["thumbnail"] {
+// Thumbnail dan poster wajib HTTPS. Selain itu dibuang, kartu tampil tanpa gambar.
+function image(value: unknown): HighlightImage | null {
   if (!value || typeof value !== "object") return null;
   const input = value as Record<string, unknown>;
   const src = text(input.url, 2048);
-  if (!src || !(src.startsWith("https://") || (src.startsWith("/") && !src.startsWith("//")))) return null;
+  if (!src?.startsWith("https://")) return null;
   return { url: src, alt: text(input.alt, 300) ?? "" };
 }
 
 // Waktu wajib menyebut zona (Z atau +07:00), supaya batas pendaftaran tidak bergeser mengikuti zona server.
 const ZONED_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
 
-// Kartu pendaftaran tampil bila ada judul dan link HTTPS sah, dan batasnya (bila ada) belum lewat.
+// Kartu pendaftaran tampil bila judul, link HTTPS, dan batasnya sah, sampai 24 jam setelah batas itu.
 // closesAt yang tidak bisa dibaca membuat kartu disembunyikan, supaya pendaftaran yang mungkin
 // sudah tutup tidak tetap tampil.
 function registration(value: unknown, now: Date): HighlightRegistration | null {
@@ -48,17 +48,15 @@ function registration(value: unknown, now: Date): HighlightRegistration | null {
   const input = value as Record<string, unknown>;
   const title = text(input.title, 120);
   const link = text(input.url, 2048);
-  if (!title || !link) return null;
-  let closesAt: string | null = null;
-  if (input.closesAt !== undefined && input.closesAt !== null) {
-    const time = typeof input.closesAt === "string" && ZONED_TIME.test(input.closesAt) ? Date.parse(input.closesAt) : NaN;
-    if (!Number.isFinite(time) || time <= now.getTime()) return null;
-    closesAt = new Date(time).toISOString();
-  }
+  const time = typeof input.closesAt === "string" && ZONED_TIME.test(input.closesAt) ? Date.parse(input.closesAt) : NaN;
+  if (!title || !link || !Number.isFinite(time) || now.getTime() >= time + REGISTRATION_GRACE_MS) return null;
   try {
     const url = new URL(link);
     if (url.protocol !== "https:" || url.username || url.password) return null;
-    return { title, description: text(input.description, 300), url: url.href, closesAt };
+    return {
+      title, description: text(input.description, 300), poster: image(input.poster), url: url.href,
+      closesAt: new Date(time).toISOString(), closed: now.getTime() >= time,
+    };
   } catch {
     return null;
   }

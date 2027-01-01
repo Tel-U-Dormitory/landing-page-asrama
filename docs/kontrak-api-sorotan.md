@@ -1,6 +1,6 @@
-# Kontrak API Sorotan (DRAF)
+# Kontrak API Sorotan
 
-Status: **DRAF, belum disepakati dengan RESORA.** Situs sekarang memakai data dummy (`SOROTAN_DUMMY=true`); tanpa itu section Sorotan tersembunyi. Nama field dan aturan di bawah usulan situs; ubah di sini bila RESORA memutuskan lain.
+Status: **disetujui pemilik proyek, 1 Januari 2027.** API RESORA (cabang `fitur/sorotan-situs`) dan situs sudah dibangun dan diuji bersama di lokal, keduanya belum dirilis. Kebutuhan sisi editor ada di PRD website asrama repo RESORA (`docs/modules/website-asrama/prd.md`, bagian Sorotan situs).
 
 ## Endpoint
 
@@ -8,157 +8,98 @@ Status: **DRAF, belum disepakati dengan RESORA.** Situs sekarang memakai data du
 GET /api/v1/public/cms/highlights
 ```
 
-Publik, tanpa autentikasi, mengikuti endpoint CMS lain (prefix `/api/v1/public/cms`). Hanya mengembalikan konten yang sudah diterbitkan.
-
-## Slot
-
-Sorotan punya **7 slot** bernomor 1–7. Urutan tampil di situs mengikuti nomor slot.
-
-- **Selalu 7 slot terisi setelah Instagram tersambung.** Slot kosong hanya boleh selama akun Instagram belum tersambung, atau postingannya belum cukup untuk mengisi semua slot `AUTO`. Slot kosong tidak dikirim, jadi `items` berisi 0–7 butir hanya pada keadaan itu.
-- **Default otomatis (`AUTO`).** Slot yang tidak diatur editor diisi RESORA dari postingan terbaru akun Instagram asrama, urut dari yang paling baru ke slot terkecil yang memakai `AUTO`. Thumbnail diunduh dan disimpan di media publik RESORA, bukan hotlink CDN Instagram.
-- **Pengambilan Instagram gagal atau token kedaluwarsa: data terakhir tetap dipakai.** Slot `AUTO` terus menampilkan isi dan thumbnail terakhir yang berhasil diambil; tidak ada yang dikosongkan atau dihapus. Jawaban API tetap sukses (200), bukan galat. Isi baru menggantikannya hanya setelah pengambilan berikutnya berhasil dan tersimpan.
-- **Editor hanya mengganti, tidak menambah atau mengosongkan.** Jumlah slot tetap 7. Untuk tiap slot editor hanya bisa:
-  - mengganti isinya dengan URL postingan pilihan (`MANUAL`), atau
-  - mengembalikannya ke otomatis (`AUTO`).
-
-  Tidak ada aksi tambah slot, hapus slot, atau kosongkan slot.
-- **Tanpa dobel.** Satu postingan (URL yang sudah dinormalkan) paling banyak muncul di satu slot.
-  - Editor menyimpan URL yang sudah dipakai slot `MANUAL` lain: ditolak dengan pesan yang jelas.
-  - Postingan yang dipakai slot `MANUAL` dilewati pengisian otomatis; slot `AUTO` mengambil postingan terbaru berikutnya.
-  - Postingan otomatis yang kemudian dipilih manual pindah ke slot manual itu, dan slot `AUTO` asalnya diisi ulang.
-- **Data lama dihapus setelah yang baru tersimpan.** Saat isi slot berganti (ganti manual, kembali ke otomatis, atau pembaruan otomatis), RESORA menyimpan data dan thumbnail baru lebih dulu. Baru setelah tersimpan, data lama dan file thumbnail lamanya dihapus (kecuali file itu masih dipakai slot lain).
-  - Simpan gagal: isi lama tetap tayang, tidak ada yang dihapus.
-  - Hapus file lama gagal: dicoba ulang oleh RESORA; tidak memengaruhi jawaban API.
+Publik, hanya baca, tanpa autentikasi dan tanpa parameter. Jawaban `200` dikirim dengan `Cache-Control: no-store`, dan isinya langsung objeknya tanpa pembungkus `data`, sama seperti endpoint CMS lain.
 
 ## Jawaban sukses (200)
 
 ```json
 {
-  "data": {
-    "items": [
-      {
-        "id": "01J9Z6V3K2M8Q4R7T1W5X0Y2AB",
-        "slot": 1,
-        "source": "AUTO",
-        "platform": "INSTAGRAM",
-        "url": "https://www.instagram.com/reel/ABCdef123/",
-        "title": "Malam keakraban penghuni baru",
-        "thumbnail": { "url": "https://media.example/sorotan/01J9Z6V3.webp", "alt": "Penghuni berkumpul di halaman asrama" },
-        "sortOrder": 1
-      },
-      {
-        "id": "01J9Z6V3K2M8Q4R7T1W5X0Y2CD",
-        "slot": 3,
-        "source": "MANUAL",
-        "platform": "INSTAGRAM",
-        "url": "https://www.instagram.com/p/XYZuvw456/",
-        "title": "Pemenang Dorm Champion tahun lalu",
-        "thumbnail": null,
-        "sortOrder": 3
-      }
-    ],
-    "registration": {
-      "title": "Dorm Champion",
-      "description": "Pendaftaran dibuka untuk semua penghuni.",
-      "url": "https://forms.example/dorm-champion",
-      "closesAt": "2027-01-31T23:59:00+07:00"
+  "items": [
+    {
+      "id": "0b9f5c0e-6f0e-4b57-9a55-2f1f0c1d7a11",
+      "source": "MANUAL",
+      "platform": "INSTAGRAM",
+      "url": "https://www.instagram.com/reel/ABCdef123/",
+      "title": "Malam keakraban penghuni baru",
+      "thumbnail": { "url": "https://media.example/cms/a1.webp", "alt": "Penghuni berkumpul di halaman asrama" },
+      "sortOrder": 1
     }
+  ],
+  "registration": {
+    "title": "Dorm Champion",
+    "description": "Pendaftaran dibuka untuk semua penghuni.",
+    "poster": { "url": "https://media.example/cms/b2.webp", "alt": "Poster Dorm Champion 2027" },
+    "url": "https://forms.example/dorm-champion",
+    "closesAt": "2027-01-31T16:59:00.000Z"
   }
 }
 ```
 
-Contoh di atas dipersingkat menjadi 2 butir. Setelah Instagram tersambung dan postingannya cukup, jawaban berisi 7 butir (slot 1–7).
+Belum ada isi sama sekali: `{ "items": [], "registration": null }`, tetap `200`.
 
 ### `items[]`
 
+Berisi 0 sampai 7 butir. Slot kosong tidak dikirim, jadi `sortOrder` boleh melompat.
+
 | Field | Tipe | Aturan |
 | --- | --- | --- |
-| `id` | string | Wajib, unik, maksimal 100 karakter. Berganti bila isi slot berganti. |
-| `slot` | integer | Wajib, 1–7, unik dalam satu jawaban. |
-| `source` | `"AUTO"` \| `"MANUAL"` | Wajib. `AUTO` diisi dari Instagram, `MANUAL` dipilih editor. |
-| `platform` | `"INSTAGRAM"` \| `"TIKTOK"` | Wajib. `AUTO` selalu `INSTAGRAM`. |
-| `url` | string | Wajib, URL postingan asli HTTPS. Instagram: `instagram.com/p/<kode>/`, `/reel/<kode>/`, atau `/tv/<kode>/`. TikTok: `tiktok.com/@<akun>/video/<id angka>`. Tautan pendek (`vt.tiktok.com`, `instagr.am`) **tidak** diterima; RESORA menolaknya saat editor menyimpan. |
-| `title` | string | Wajib, 1–160 karakter. `AUTO`: dari caption, dipotong 160 karakter. |
-| `thumbnail` | objek \| null | `url` HTTPS di media publik RESORA, `alt` maksimal 300 karakter. `null` boleh; kartu memakai latar merah polos. |
-| `sortOrder` | integer | Wajib, sama dengan `slot`. Dipertahankan karena situs sekarang mengurutkan dengan field ini. |
+| `id` | string | Unik, maksimal 100 karakter. Berganti bila postingannya diganti. |
+| `source` | `"MANUAL"` | Asal isi. `"AUTO"` dicadangkan untuk Instagram otomatis; situs tidak boleh menolak nilai lain. |
+| `platform` | `"INSTAGRAM"` \| `"TIKTOK"` | Sesuai `url`. |
+| `url` | string | URL postingan yang sudah dinormalkan, lihat di bawah. Unik dalam satu jawaban. |
+| `title` | string | 1–160 karakter. |
+| `thumbnail` | objek \| null | `url` HTTPS media publik RESORA; `alt` 0–200 karakter. Editor wajib mengisinya. `null` hanya bila salinan publiknya sedang tidak tersedia; situs memakai latar polos. |
+| `sortOrder` | integer | Nomor slot 1–7, unik. Situs mengurutkan dengan field ini. |
 
-- RESORA mengirim paling banyak 7 butir. Situs tetap memotong ke 7.
-- Urutan jawaban tidak penting; situs mengurutkan dengan `sortOrder`.
-- `slot` dan `source` belum dibaca situs; situs mengabaikan field yang tidak dikenalnya.
+Bentuk `url` yang diterima RESORA saat editor menyimpan, sama dengan yang diterima situs:
+
+| Platform | Bentuk |
+| --- | --- |
+| Instagram | `https://www.instagram.com/p/<kode>/`, `/reel/<kode>/`, `/tv/<kode>/` |
+| TikTok | `https://www.tiktok.com/@<akun>/video/<id angka>` |
+
+Ini bentuk yang dikirim API. Editor boleh menempel bentuk lain yang setara (misalnya `/<akun>/p/<kode>` atau `/reels/<kode>`); RESORA membakukannya. Parameter pelacakan dibuang. Tautan pendek (`vt.tiktok.com`, `instagr.am`) ditolak.
 
 ### `registration`
 
-Objek bila pendaftaran aktif, `null` bila tidak aktif (ditutup atau belum dibuka).
+`null` bila kartu belum diisi, disembunyikan editor, atau masa tampilnya habis.
 
 | Field | Tipe | Aturan |
 | --- | --- | --- |
-| `title` | string | Wajib, 1–120 karakter. Contoh: `Dorm Champion`. |
-| `description` | string \| null | Opsional, maksimal 300 karakter. |
-| `url` | string | Wajib, link form pendaftaran eksternal HTTPS, tanpa username/password. |
-| `closesAt` | string \| null | Opsional. Batas pendaftaran, ISO 8601 **dengan zona** (`Z` atau `+07:00`), contoh `2027-01-31T23:59:00+07:00`. Kosong atau `null`: tanpa batas. |
+| `title` | string | 1–120 karakter. |
+| `description` | string \| null | Maksimal 300 karakter. |
+| `poster` | objek \| null | Bentuk dan arti `null` sama dengan `thumbnail`. Editor wajib mengisinya. |
+| `url` | string | Tautan formulir luar, HTTPS, tanpa username/password, maksimal 2048 karakter. |
+| `closesAt` | string | Batas pendaftaran, ISO 8601 dengan zona. Wajib. |
 
-Perilaku situs:
+**Masa tampil:** kartu hilang 24 jam setelah `closesAt`.
 
-- Kartu tampil bila objeknya ada, `title` dan `url` sah, dan `closesAt` (bila ada) belum lewat. Kartu tampil **walaupun** `items` kosong.
-- `closesAt` ditampilkan sebagai "Daftar sampai 31 Januari 2027, pukul 23.59 WIB" (selalu WIB). Setelah lewat, kartu disembunyikan. Situs memeriksanya setiap halaman dimuat; RESORA sebaiknya juga berhenti mengirim objek ini setelah batasnya.
-- `closesAt` yang tidak bisa dibaca (format salah atau tanpa zona) membuat kartu disembunyikan, supaya pendaftaran yang mungkin sudah tutup tidak tetap tampil.
-- Tombol "Daftar `title`" (contoh: "Daftar Dorm Champion") membuka `url` di tab baru, dengan keterangan "Form eksternal, terbuka di tab baru."
-- Kartu pendaftaran yang tidak sah dibuang tanpa menghapus postingan.
+| Waktu | RESORA | Situs |
+| --- | --- | --- |
+| Sebelum `closesAt` | Mengirim objeknya | Kartu lengkap dengan tombol daftar |
+| Sejak `closesAt` sampai kurang dari 24 jam sesudahnya | Tetap mengirim | Kartu tetap tampil dengan keterangan "Pendaftaran sudah ditutup", tanpa tombol daftar |
+| 24 jam setelah `closesAt` dan seterusnya | Mengirim `null` | Kartu hilang |
 
-## Jawaban kosong (200)
-
-Semua slot kosong dan pendaftaran tidak aktif. Section Sorotan disembunyikan; ini satu-satunya keadaan sukses yang menyembunyikannya. Slot kosong semua hanya terjadi bila Instagram belum tersambung (atau belum ada postingan) dan tidak ada slot `MANUAL`.
-
-```json
-{
-  "data": {
-    "items": [],
-    "registration": null
-  }
-}
-```
-
-Semua slot kosong tetapi pendaftaran aktif: section tampil dengan judul "Sorotan" dan kartu pendaftaran saja, tanpa carousel, tombol geser, dan titik penanda.
-
-```json
-{
-  "data": {
-    "items": [],
-    "registration": {
-      "title": "Dorm Champion",
-      "description": null,
-      "url": "https://forms.example/dorm-champion",
-      "closesAt": null
-    }
-  }
-}
-```
+Contoh: batas 31 Januari 2027 pukul 23.59 WIB, kartu hilang 1 Februari 2027 pukul 23.59 WIB. Situs menghitung keadaan ini juga, setiap halaman dimuat. RESORA tidak menutup formulir luar; itu tugas pengelola formulir.
 
 ## Jawaban gagal
 
-Mengikuti format galat CMS lain ([kontrak CMS](landing-page-api-contract.md#7-cache-media-dan-error)):
+| Kasus | Jawaban |
+| --- | --- |
+| Ada parameter query | `400 {"code":"INVALID_QUERY"}` |
+| Metode selain GET, HEAD, OPTIONS | `405 {"code":"METHOD_NOT_ALLOWED"}` |
+| Database atau penyimpanan gagal dibaca | `503 {"code":"CMS_UNAVAILABLE"}` |
 
-```http
-HTTP/1.1 503 Service Unavailable
-Content-Type: application/json
-Cache-Control: no-store
-
-{ "code": "CMS_UNAVAILABLE" }
-```
-
-Galat, batas waktu, jawaban bukan JSON, atau endpoint belum ada (404): situs menyembunyikan section Sorotan seperti kosong, tanpa pesan galat dan tanpa data contoh. Bagian beranda lain tetap tampil.
+Semuanya `no-store`. Galat, batas waktu, jawaban bukan JSON, atau `404` dari RESORA versi lama: situs menyembunyikan section Sorotan, mencatat galatnya di log server, dan tidak memakai data contoh. Bagian beranda lain tetap tampil.
 
 ## Perilaku situs
 
-- Butir yang tidak sah (platform lain, URL bukan postingan resmi, field wajib kosong) dibuang satu per satu; butir lain tetap tampil.
-- Kartu menautkan ke `url` asli (tab baru); situs tidak memuat embed atau skrip Instagram/TikTok. RESORA tidak mengirim kode embed atau HTML.
-- Tombol play ditampilkan untuk video, dibaca dari bentuk `url`: TikTok, Instagram `/reel/` dan `/tv/`. Instagram `/p/` dianggap foto (carousel IG berisi video tetap tanpa tombol play; bila perlu, RESORA bisa menambah field `mediaType`).
+- Section tampil bila ada postingan atau kartu pendaftaran. Salah satunya cukup.
+- Butir yang tidak sah dibuang satu per satu; kartu pendaftaran yang tidak sah dibuang tanpa menghapus postingan.
+- Kartu membuka postingan asli di tab baru. Tanpa embed atau skrip Instagram/TikTok; RESORA tidak mengirim HTML.
+- Tombol play dibaca dari bentuk `url`: TikTok, `/reel/`, dan `/tv/`. Instagram `/p/` dianggap foto.
 - Mulai 5 butir carousel berputar tanpa ujung; kurang dari 5 memakai carousel biasa.
 
-## Belum diputuskan
+## Nanti: Instagram otomatis
 
-- Cara RESORA mengambil postingan Instagram untuk slot `AUTO` (API resmi dan token akun), dan seberapa sering diperbarui.
-- Slot `MANUAL` boleh berisi TikTok, atau Instagram saja? Situs sudah mendukung keduanya.
-- Judul slot `AUTO` bila caption kosong.
-- Siapa yang mengisi di RESORA (peran editor) dan apakah kartu pendaftaran perlu jadwal mulai tayang (batas berakhir sudah ada: `closesAt`).
-- Apakah thumbnail slot `MANUAL` wajib diunggah ke RESORA, atau boleh kosong.
+Di luar kontrak ini. Saat dibangun, butirnya memakai `source: "AUTO"` dengan bentuk yang sama, jadi situs tidak perlu berubah. Aturan pengisian slot dan pengambilan datanya dirancang setelah akun Instagram asrama menjadi akun profesional.

@@ -328,23 +328,30 @@ function useCurvedTrack(count: number, loop: boolean) {
 }
 
 // Kartu pendaftaran: tampil sendiri walau belum ada postingan. Batas waktu ditulis dalam WIB.
+// Setelah batasnya lewat kartu masih tampil sehari, tanpa tombol daftar.
 function SignupCard({ registration }: { registration: HighlightRegistration }) {
+  const { title, description, poster, url, closesAt, closed } = registration;
   return (
     <aside className={styles.hlSignup} aria-labelledby="sorotan-daftar">
-      <div>
-        <span className={styles.hlKicker}>Pendaftaran dibuka</span>
-        <h3 id="sorotan-daftar">{registration.title}</h3>
-        {registration.description && <p>{registration.description}</p>}
-        {registration.closesAt && (
-          <p className={styles.hlDeadline}>Daftar sampai <time dateTime={registration.closesAt}>{deadlineWib(registration.closesAt)}</time></p>
-        )}
+      {poster && (
+        <div className={styles.hlPoster}>
+          <Image unoptimized src={poster.url} alt={poster.alt} fill sizes="(max-width: 48rem) 80vw, 14rem" />
+        </div>
+      )}
+      <div className={styles.hlSignupText}>
+        <span className={styles.hlKicker}>{closed ? "Pendaftaran sudah ditutup" : "Pendaftaran dibuka"}</span>
+        <h3 id="sorotan-daftar">{title}</h3>
+        {description && <p>{description}</p>}
+        <p className={styles.hlDeadline}>{closed ? "Ditutup" : "Daftar sampai"} <time dateTime={closesAt}>{deadlineWib(closesAt)}</time></p>
       </div>
-      <div className={styles.hlSignupAction}>
-        <a className={styles.btn3d} href={registration.url} target="_blank" rel="noopener noreferrer" aria-describedby="sorotan-daftar-ket">
-          Daftar {registration.title}
-        </a>
-        <p id="sorotan-daftar-ket" className={styles.hlExternal}>Form eksternal, terbuka di tab baru.</p>
-      </div>
+      {!closed && (
+        <div className={styles.hlSignupAction}>
+          <a className={styles.btn3d} href={url} target="_blank" rel="noopener noreferrer" aria-describedby="sorotan-daftar-ket">
+            Daftar {title}
+          </a>
+          <p id="sorotan-daftar-ket" className={styles.hlExternal}>Form eksternal, terbuka di tab baru.</p>
+        </div>
+      )}
     </aside>
   );
 }

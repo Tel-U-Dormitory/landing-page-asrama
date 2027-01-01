@@ -613,6 +613,72 @@
 					"503": { "$ref": "#/components/responses/PublicContentUnavailable" }
 				}
 			}
+		},
+		"/api/v1/public/cms/highlights": {
+			"get": {
+				"operationId": "getPublicHighlights",
+				"tags": ["Highlights (Operational)"],
+				"summary": "Get landing highlights: up to 7 curated posts and one registration card.",
+				"description": "Empty slots are omitted, so sortOrder may skip numbers. Images are null only while their public copy is unavailable. The registration card is served until 24 hours after closesAt, then becomes null.",
+				"x-implementation-status": "operational",
+				"x-target-phase": "implemented",
+				"security": [],
+				"responses": {
+					"200": {
+						"description": "Current highlights; both parts may be empty",
+						"headers": {
+							"Cache-Control": {
+								"$ref": "#/components/headers/NoStore"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Highlights"
+								},
+								"example": {
+									"items": [
+										{
+											"id": "0b9f5c0e-6f0e-4b57-9a55-2f1f0c1d7a11",
+											"source": "MANUAL",
+											"platform": "INSTAGRAM",
+											"url": "https://www.instagram.com/reel/ABCdef123/",
+											"title": "Malam keakraban penghuni baru",
+											"thumbnail": {
+												"url": "https://cdn.example.com/public/cms/a1.webp",
+												"alt": "Penghuni berkumpul di halaman asrama"
+											},
+											"sortOrder": 1
+										}
+									],
+									"registration": {
+										"title": "Dorm Champion",
+										"description": "Pendaftaran dibuka untuk semua penghuni.",
+										"poster": {
+											"url": "https://cdn.example.com/public/cms/b2.webp",
+											"alt": "Poster Dorm Champion"
+										},
+										"url": "https://forms.example.com/dorm-champion",
+										"closesAt": "2027-01-31T16:59:00.000Z"
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/InvalidQuery"
+					},
+					"405": {
+						"$ref": "#/components/responses/MethodNotAllowed"
+					},
+					"429": {
+						"$ref": "#/components/responses/RateLimited"
+					},
+					"503": {
+						"$ref": "#/components/responses/CoreCmsUnavailable"
+					}
+				}
+			}
 		}
 	},
 	"components": {
@@ -1296,6 +1362,135 @@
 						"type": "array",
 						"minItems": 2,
 						"items": { "$ref": "#/components/schemas/PhotoTourItem" }
+					}
+				}
+			},
+			"HighlightImage": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["url", "alt"],
+				"properties": {
+					"url": {
+						"$ref": "#/components/schemas/PublicHttpsUrl"
+					},
+					"alt": {
+						"type": "string",
+						"maxLength": 200
+					}
+				}
+			},
+			"HighlightItem": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"id",
+					"source",
+					"platform",
+					"url",
+					"title",
+					"thumbnail",
+					"sortOrder"
+				],
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"source": {
+						"type": "string",
+						"enum": ["MANUAL"],
+						"description": "Consumers must tolerate future values such as AUTO."
+					},
+					"platform": {
+						"type": "string",
+						"enum": ["INSTAGRAM", "TIKTOK"]
+					},
+					"url": {
+						"type": "string",
+						"format": "uri",
+						"pattern": "^https://",
+						"maxLength": 2048,
+						"description": "Normalized Instagram or TikTok post URL."
+					},
+					"title": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 160
+					},
+					"thumbnail": {
+						"oneOf": [
+							{
+								"$ref": "#/components/schemas/HighlightImage"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"sortOrder": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 7
+					}
+				}
+			},
+			"HighlightRegistration": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["title", "description", "poster", "url", "closesAt"],
+				"properties": {
+					"title": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 120
+					},
+					"description": {
+						"type": ["string", "null"],
+						"maxLength": 300
+					},
+					"poster": {
+						"oneOf": [
+							{
+								"$ref": "#/components/schemas/HighlightImage"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"url": {
+						"type": "string",
+						"format": "uri",
+						"pattern": "^https://",
+						"maxLength": 2048,
+						"description": "External registration form."
+					},
+					"closesAt": {
+						"$ref": "#/components/schemas/IsoDateTime"
+					}
+				}
+			},
+			"Highlights": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["items", "registration"],
+				"properties": {
+					"items": {
+						"type": "array",
+						"maxItems": 7,
+						"items": {
+							"$ref": "#/components/schemas/HighlightItem"
+						}
+					},
+					"registration": {
+						"oneOf": [
+							{
+								"$ref": "#/components/schemas/HighlightRegistration"
+							},
+							{
+								"type": "null"
+							}
+						]
 					}
 				}
 			},

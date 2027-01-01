@@ -20,6 +20,7 @@ export const phase6Endpoints = {
   buildings: "/api/v1/public/cms/buildings",
   page: "/api/v1/public/cms/pages/{slug}",
   photoTour: "/api/v1/public/cms/photo-tours/asrama",
+  highlights: "/api/v1/public/cms/highlights",
 } as const;
 
 export type EventListQuery = PageQuery;

@@ -1,6 +1,8 @@
 // Konten "Sorotan" di beranda: postingan Instagram/TikTok pilihan dan satu kartu pendaftaran.
-// Bentuk data mengikuti DRAF docs/kontrak-api-sorotan.md.
+// Bentuk data mengikuti docs/kontrak-api-sorotan.md.
 export type HighlightPlatform = "INSTAGRAM" | "TIKTOK";
+
+export type HighlightImage = { url: string; alt: string };
 
 export type Highlight = {
   id: string;
@@ -10,12 +12,14 @@ export type Highlight = {
   // Video (TikTok, Reel, IGTV) diberi tombol play; dibaca dari bentuk URL.
   video: boolean;
   title: string;
-  thumbnail: { url: string; alt: string } | null;
+  thumbnail: HighlightImage | null;
   sortOrder: number;
 };
 
-// closesAt: batas pendaftaran (ISO, UTC) atau null bila tanpa batas. Setelah lewat, kartu tidak tampil.
-export type HighlightRegistration = { title: string; description: string | null; url: string; closesAt: string | null };
+// closesAt: batas pendaftaran (ISO, UTC). closed dihitung saat halaman dimuat di server; kartu yang sudah
+// ditutup masih tampil REGISTRATION_GRACE_MS, lalu hilang.
+export type HighlightRegistration = { title: string; description: string | null; poster: HighlightImage | null; url: string; closesAt: string; closed: boolean };
+export const REGISTRATION_GRACE_MS = 24 * 60 * 60 * 1000;
 
 export type Highlights = { items: readonly Highlight[]; registration: HighlightRegistration | null };
 

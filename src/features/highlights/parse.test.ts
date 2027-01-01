@@ -1,7 +1,6 @@
 import { expect, test } from "bun:test";
-import { dummyHighlightsPayload } from "./dummy";
 import { deadlineWib, hasHighlights, parseHighlights, parsePost } from "./parse";
-import { loadHighlights } from "./source";
+import { createCmsRepositories } from "@/features/public-content/cms-client";
 
 const post = (over: Record<string, unknown> = {}) => ({
   id: "a", platform: "INSTAGRAM", url: "https://www.instagram.com/reel/ABCdef123/", title: "Judul rekaan", thumbnail: null, sortOrder: 1, ...over,
@@ -46,35 +45,36 @@ test("field slot dan source dari draf kontrak tidak membuat butir ditolak", () =
   expect(result.items.map((item) => item.id)).toEqual(["o", "m"]);
 });
 
-test("thumbnail hanya HTTPS atau path lokal", () => {
+test("thumbnail hanya HTTPS", () => {
   const thumb = (url: string) => parseHighlights({ items: [post({ thumbnail: { url, alt: "Foto" } })] }).items[0].thumbnail;
   expect(thumb("https://media.example/a.webp")).toEqual({ url: "https://media.example/a.webp", alt: "Foto" });
-  expect(thumb("/asrama/dekat-1.jpg")?.url).toBe("/asrama/dekat-1.jpg");
-  expect(thumb("http://media.example/a.webp")).toBeNull();
-  expect(thumb("//media.example/a.webp")).toBeNull();
+  for (const url of ["http://media.example/a.webp", "//media.example/a.webp", "/asrama/dekat-1.jpg"]) expect(thumb(url)).toBeNull();
 });
 
 const NOW = new Date("2027-01-15T05:00:00Z");
 
-test("kartu pendaftaran hanya dengan judul dan link HTTPS, walau tanpa postingan", () => {
-  const reg = (registration: unknown) => parseHighlights({ items: [], registration }, undefined, NOW).registration;
-  expect(reg({ title: "Dorm Champion", url: "https://forms.example/daftar" })).toEqual({ title: "Dorm Champion", description: null, url: "https://forms.example/daftar", closesAt: null });
-  expect(reg({ title: "Dorm Champion", url: "http://forms.example/daftar" })).toBeNull();
-  expect(reg({ title: "Dorm Champion", url: "javascript:alert(1)" })).toBeNull();
-  expect(reg({ title: "Dorm Champion", url: "https://user:rahasia@forms.example/daftar" })).toBeNull();
-  expect(reg({ url: "https://forms.example/daftar" })).toBeNull();
-  expect(reg(null)).toBeNull();
+const form = { title: "Dorm Champion", url: "https://forms.example/daftar?usp=x", closesAt: "2027-01-31T16:59:00.000Z" };
+const reg = (over: Record<string, unknown>, now = NOW) => parseHighlights({ items: [], registration: { ...form, ...over } }, undefined, now).registration;
+
+test("kartu pendaftaran hanya dengan judul, link HTTPS, dan batas, walau tanpa postingan", () => {
+  expect(reg({ poster: { url: "https://media.example/p.webp", alt: "Poster" } })).toEqual({
+    ...form, description: null, poster: { url: "https://media.example/p.webp", alt: "Poster" }, closed: false,
+  });
+  expect(reg({ poster: null })?.poster).toBeNull();
+  for (const url of ["http://forms.example/daftar", "javascript:alert(1)", "https://user:rahasia@forms.example/daftar"]) expect(reg({ url })).toBeNull();
+  expect(reg({ title: undefined })).toBeNull();
+  for (const closesAt of [null, undefined, "2027-01-31T23:59:00", "31 Januari 2027", 1800000000000]) expect(reg({ closesAt })).toBeNull();
+  expect(parseHighlights({ items: [], registration: null }).registration).toBeNull();
 });
 
-test("closesAt: tampil sampai batasnya, disembunyikan setelah lewat atau bila tidak terbaca", () => {
-  const reg = (closesAt: unknown) => parseHighlights({ registration: { title: "Dorm Champion", url: "https://forms.example/daftar", closesAt } }, undefined, NOW).registration;
-  expect(reg("2027-01-31T23:59:00+07:00")?.closesAt).toBe("2027-01-31T16:59:00.000Z");
-  expect(reg(null)?.closesAt).toBeNull();
-  expect(reg("2027-01-15T05:00:00Z")).toBeNull();
-  expect(reg("2027-01-15T11:59:00+07:00")).toBeNull();
-  expect(reg("2027-01-31T23:59:00")).toBeNull();
-  expect(reg("31 Januari 2027")).toBeNull();
-  expect(reg(1800000000000)).toBeNull();
+test("kartu ditutup tepat di closesAt dan hilang tepat 24 jam sesudahnya", () => {
+  const close = Date.parse(form.closesAt);
+  const day = 24 * 60 * 60 * 1000;
+  const at = (ms: number) => reg({ closesAt: "2027-01-31T23:59:00+07:00" }, new Date(close + ms));
+  expect(at(-1)?.closed).toBe(false);
+  expect(at(0)?.closed).toBe(true);
+  expect(at(day - 1)?.closed).toBe(true);
+  expect(at(day)).toBeNull();
 });
 
 test("batas pendaftaran ditulis dalam WIB", () => {
@@ -83,23 +83,21 @@ test("batas pendaftaran ditulis dalam WIB", () => {
 });
 
 test("section disembunyikan hanya bila postingan dan pendaftaran dua-duanya tidak ada", () => {
-  const registration = { title: "Dorm Champion", url: "https://forms.example/daftar" };
-  expect(hasHighlights(parseHighlights({ items: [], registration }, undefined, NOW))).toBe(true);
+  expect(hasHighlights(parseHighlights({ items: [], registration: form }, undefined, NOW))).toBe(true);
   expect(hasHighlights(parseHighlights({ items: [post()] }, undefined, NOW))).toBe(true);
-  expect(hasHighlights(parseHighlights({ items: [], registration: { ...registration, closesAt: "2027-01-01T00:00:00Z" } }, undefined, NOW))).toBe(false);
+  expect(hasHighlights(parseHighlights({ items: [], registration: { ...form, closesAt: "2027-01-01T00:00:00Z" } }, undefined, NOW))).toBe(false);
   expect(hasHighlights(parseHighlights(null))).toBe(false);
 });
 
-test("data dummy hanya dipakai bila SOROTAN_DUMMY=true", async () => {
-  expect(hasHighlights(await loadHighlights({}, NOW))).toBe(false);
-  expect(hasHighlights(await loadHighlights({ SOROTAN_DUMMY: "false" }, NOW))).toBe(false);
-  const dummy = await loadHighlights({ SOROTAN_DUMMY: "true" }, NOW);
-  expect(dummy.items).toHaveLength(dummyHighlightsPayload.items.length);
-  expect(dummy.registration?.title).toBe("Dorm Champion");
-  expect(dummy.registration?.closesAt).not.toBeNull();
-});
-
-test("dummy menampilkan 7 konten, sama dengan batas API", async () => {
-  expect((await loadHighlights({ SOROTAN_DUMMY: "true" }, NOW)).items).toHaveLength(7);
-  expect(parseHighlights({ items: [...dummyHighlightsPayload.items, post({ id: "lebih", sortOrder: 99 })] }).items).toHaveLength(7);
+test("dibaca dari /highlights, dan jawaban gagal menjadi galat, bukan data contoh", async () => {
+  const urls: string[] = [];
+  const source = (response: Response) => createCmsRepositories(() => "https://resora.example/api/v1/public/cms", async (url) => {
+    urls.push(url);
+    return response;
+  }).highlights;
+  const result = await source(Response.json({ items: [post()], registration: form })).get(NOW);
+  expect(urls).toEqual(["https://resora.example/api/v1/public/cms/highlights"]);
+  expect([result.items.length, result.registration?.title]).toEqual([1, "Dorm Champion"]);
+  for (const response of [new Response("", { status: 404 }), Response.json({ code: "CMS_UNAVAILABLE" }, { status: 503 }), new Response("<html>"), Response.json({})])
+    await expect(source(response).get(NOW)).rejects.toThrow();
 });
