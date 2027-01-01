@@ -1,6 +1,8 @@
 import type { AchievementRepository } from "@/features/achievements/model";
 import type { AnnouncementRepository } from "@/features/announcements/model";
 import type { EventRepository, PublicEvent } from "@/features/events/model";
+import type { Highlights } from "@/features/highlights/model";
+import { parseHighlights } from "@/features/highlights/parse";
 import type { NewsRepository, PublicImage } from "@/features/news/model";
 import type { PublicSeniorResident, SeniorResidentRepository } from "@/features/senior-residents/model";
 import type { Photo } from "@/features/site-content/story";
@@ -229,6 +231,10 @@ export interface PhotoTourRepository {
   getAsrama(): Promise<PublicPhotoTour | undefined>;
 }
 
+export interface HighlightsRepository {
+  get(now?: Date): Promise<Highlights>;
+}
+
 export function createCmsRepositories(
   getBaseUrl: () => string | undefined,
   fetcher: (url: string, options: RequestInit) => Promise<Response> = fetch,
@@ -242,6 +248,7 @@ export function createCmsRepositories(
   seniorResidents: SeniorResidentRepository;
   pages: StructuredPageRepository;
   photoTour: PhotoTourRepository;
+  highlights: HighlightsRepository;
 } {
   async function request(path: string, query?: URLSearchParams, allow404 = false) {
     try {
@@ -404,6 +411,13 @@ export function createCmsRepositories(
           if (error instanceof CmsSourceError) throw error;
           return invalid();
         }
+      },
+    },
+    highlights: {
+      async get(now) {
+        const payload = record(await request("highlights"));
+        if (!Array.isArray(payload.items)) return invalid();
+        return parseHighlights(payload, undefined, now);
       },
     },
     photoTour: {

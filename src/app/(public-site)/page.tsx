@@ -9,11 +9,10 @@ import { InfoGrid } from "@/components/site/info-grid";
 import { HomeScenes } from "@/components/site/scenes";
 import styles from "@/components/site/site.module.css";
 import { EventCard } from "@/features/events/event-card";
-import { loadHighlights } from "@/features/highlights/source";
 import { hasHighlights } from "@/features/highlights/parse";
 import { NewsCard } from "@/features/news/news-card";
 import { toInfoItems } from "@/features/public-content/phase6-contracts";
-import { announcements, events, loadPhotoTour, news, pages } from "@/features/public-content/source.server";
+import { announcements, events, loadHighlights, loadPhotoTour, news, pages } from "@/features/public-content/source.server";
 import { pickPhoto } from "@/features/site-content/photo-helpers";
 import { safeLoad } from "@/features/site-content/safe-load";
 

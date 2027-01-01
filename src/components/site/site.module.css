@@ -325,6 +325,8 @@
 .hlSignup { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; padding: clamp(1.4rem, 3vw, 2.2rem); border-radius: var(--radius); background: var(--red); color: #fff; box-shadow: 0 .35rem 0 var(--red-deep), var(--shadow-md); }
 .hlSignup h3 { margin: .7rem 0 .4rem; font: 400 clamp(2rem, 4vw, 2.9rem) / 1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
 .hlSignup p { margin: 0; max-width: 40rem; line-height: 1.55; }
+.hlPoster { position: relative; flex-shrink: 0; align-self: center; width: min(100%, 14rem); aspect-ratio: 4 / 5; }
+.hlPoster img { object-fit: contain; }
 .hlKicker { display: inline-block; padding: .3rem .75rem; border-radius: 999px; background: #fff; color: var(--red); font-size: .8rem; font-weight: 800; }
 .hlSignup .hlDeadline { margin-top: .8rem; font-weight: 800; }
 .hlSignupAction { display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; }
@@ -332,6 +334,6 @@
 @media (max-width: 47.99rem) { .hlTrack { --card: 70vw; --tilt: 6; --grow: .02; padding-block: 2.25rem 2.75rem; } }
 /* Perangkat sentuh tanpa hover: cekungan lebih kuat dan perspektif lebih dekat supaya sisi luar jelas lebih tinggi. */
 @media (hover: none) and (pointer: coarse) { .hlTrack { --tilt: 15; --grow: .05; --persp: 650; padding-block: 4rem 4.5rem; } }
-@media (min-width: 48rem) { .hlSignup { flex-direction: row; align-items: center; justify-content: space-between; } .hlSignupAction { flex-shrink: 0; align-items: center; text-align: center; } }
+@media (min-width: 48rem) { .hlSignup { flex-direction: row; align-items: center; gap: clamp(1.4rem, 3vw, 2.2rem); } .hlSignupText { flex: 1; min-width: 0; } .hlSignupAction { flex-shrink: 0; align-items: center; text-align: center; } }
 @media (hover: hover) and (pointer: fine) { .hlLink:hover .hlPlayIcon { transform: scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .hlTrack { --tilt: 0; --grow: 0; } .hlCard { transform: none; will-change: auto; } .hlLink, .hlCard::before { transition: none; } .hlCard[data-lift] .hlLink, .hlCard[data-lift]::before { transform: none; } .hlPlayIcon, .hlDots button::before { transition: none; } }
